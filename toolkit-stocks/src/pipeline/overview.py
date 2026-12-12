@@ -1,6 +1,6 @@
 import json
-from datetime import datetime, timezone
 
+from lib.functions.data_types import utc_now
 from lib.functions.stats import count_symbol, new_phase
 from lib.transforms import build_overview_row
 from lib.module.printf import printf, level as lv
@@ -9,7 +9,7 @@ from lib.supabase.sql_functions import (
 )
 import constants.db_tables as dbt
 from constants.pipeline import OVERVIEW_MAX_AGE_DAYS, SYMBOL_COL_WIDTH
-from .context import refresh_ids
+from .context import refresh_ids, force_full
 
 # Never diffed: maintenance_update is the freshness stamp itself (moves only
 # on a real change), and logo is always None on the fetched side (the old
@@ -44,8 +44,7 @@ def run_overview(ctx):
 	yfs = ctx.yfs
 	stats = new_phase("overview", len(ctx.symbols))
 
-	force = getattr(ctx.args, "force", False)
-	full = getattr(ctx.args, "full", False)
+	force, full = force_full(ctx)
 	targets = ctx.symbols
 	if not force and not full:
 		# Fresh = maintenance_update within OVERVIEW_MAX_AGE_DAYS (overview
@@ -105,7 +104,7 @@ def run_overview(ctx):
 			# through a plain UPDATE — an upsert of a partial row dies on
 			# the INSERT half (stock.name is NOT NULL with no default and
 			# Postgres evaluates the INSERT row before conflict resolution).
-			row = {**changed, "maintenance_update": datetime.now(timezone.utc)}
+			row = {**changed, "maintenance_update": utc_now()}
 		if ctx.stock_ids.get(symbol) is not None:
 			# Known symbol: UPDATE (partial after diff, full when the
 			# stored-row read failed and change detection was skipped).

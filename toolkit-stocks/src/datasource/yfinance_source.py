@@ -1,16 +1,11 @@
-import time
-import traceback
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-from yfinance.exceptions import YFRateLimitError
-
-from lib.functions.netstats import incr_yf
-from lib.module.printf import printf, level as lv
+from datasource.base import with_backoff, normalize_gbp
+from lib.module.printf import printf, level as lv, log_tb
 from constants.pipeline import SYMBOL_COL_WIDTH
 
 
 MAX_WORKERS = 8
-MAX_RETRIES = 4
 
 
 class YFinanceSource:
@@ -60,8 +55,7 @@ class YFinanceSource:
 						if result is not None:
 							out[result_symbol] = result
 					except Exception as err:
-						tb = traceback.extract_tb(err.__traceback__)[-1]
-						printf(f"{symbol:<{SYMBOL_COL_WIDTH}}: {err} (File '{tb.filename}', line {tb.lineno})", lv.WARNING)
+						log_tb(err, lv.WARNING, f"{symbol:<{SYMBOL_COL_WIDTH}}")
 			except KeyboardInterrupt:
 				# Do not wait for in-flight yfinance calls; cancel pending work.
 				pool.shutdown(wait=False, cancel_futures=True)
@@ -71,33 +65,16 @@ class YFinanceSource:
 		printf(f"yfinance {label}: {len(out)}/{len(symbols)} symbols fetched", lv.INFO)
 		return out
 
-	def with_backoff(self, symbol: str, fn, *args, **kwargs):
-		'''Call fn with exponential backoff on rate limit / transient errors.'''
-		for attempt in range(MAX_RETRIES):
-			incr_yf()
-			try:
-				return fn(*args, **kwargs)
-			except YFRateLimitError as err:
-				wait = 2 ** attempt
-				printf(f"{symbol:<{SYMBOL_COL_WIDTH}}: rate limited, retry in {wait}s ({err})", lv.WARNING)
-				time.sleep(wait)
-			except Exception:
-				raise
-		printf(f"{symbol:<{SYMBOL_COL_WIDTH}}: giving up after {MAX_RETRIES} retries", lv.ERROR)
-		return None
-
 	def info(self, symbol: str) -> dict | None:
 		def fetch(ticker):
 			data = ticker.info
 			return data if data else None
 
-		data = self.with_backoff(symbol, fetch, self._ticker(symbol))
+		data = with_backoff(symbol, fetch, self._ticker(symbol))
 		return data if data else None
 
 	def profile(self, symbol: str) -> dict | None:
 		return self.info(symbol)
-
-	GBP_STYLE_CURRENCIES = ("GBp", "GBX")
 
 	def quote(self, symbol: str) -> dict | None:
 		'''Live quote fields for stock_quote, straight from info().'''
@@ -105,18 +82,12 @@ class YFinanceSource:
 		if not info:
 			return None
 
-		price = info.get("regularMarketPrice")
-		change = info.get("regularMarketChange")
-		currency = info.get("currency")
-		# Pence-quoted symbols (LSE) report prices and change in GBp; statements
-		# are in GBP. Scale both so pe_ratio is not 100x; marketCap is already
-		# base currency. Currency label normalized to the ISO code (GBP).
-		if currency in self.GBP_STYLE_CURRENCIES:
-			if price is not None:
-				price = price / 100
-			if change is not None:
-				change = change / 100
-			currency = "GBP"
+		# Pence-quoted symbols (LSE): scale so pe_ratio is not 100x.
+		price, change, currency = normalize_gbp(
+			info.get("regularMarketPrice"),
+			info.get("regularMarketChange"),
+			info.get("currency"),
+		)
 
 		return {
 			"stock_price": price,
@@ -135,7 +106,7 @@ class YFinanceSource:
 				return None
 			return df
 
-		return self.with_backoff(symbol, fetch, self._ticker(symbol))
+		return with_backoff(symbol, fetch, self._ticker(symbol))
 
 	def fx_history(self, ccy: str, period: str = "max") -> dict | None:
 		'''Daily FX history for one currency vs USD, via Yahoo's {CCY}=X ticker.
@@ -156,7 +127,7 @@ class YFinanceSource:
 				rates[d] = float(close)
 			return rates or None
 
-		return self.with_backoff(f"{ccy}=X", fetch, self._ticker(f"{ccy}=X"))
+		return with_backoff(f"{ccy}=X", fetch, self._ticker(f"{ccy}=X"))
 
 	def statements(self, symbol: str, kind: str, period: str = "annual") -> object | None:
 		'''
@@ -181,7 +152,7 @@ class YFinanceSource:
 				return None
 			return df
 
-		return self.with_backoff(symbol, fetch, self._ticker(symbol))
+		return with_backoff(symbol, fetch, self._ticker(symbol))
 
 	def statements_payload(self, symbol: str, kind: str, period: str = "annual") -> list[dict] | None:
 		'''Normalized grouped statement records: [{report_date, <normalized_field>: value}].'''

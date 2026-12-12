@@ -27,6 +27,10 @@ QUARTERLY_STAGGER_BUCKETS = 3
 # triggers a profile refetch. Daily profile changes are rare; weekly is enough.
 OVERVIEW_MAX_AGE_DAYS = 7
 
+# Yahoo rate-limit retry policy (datasource.with_backoff): exponential
+# backoff 2**attempt seconds, then give up.
+MAX_RETRIES = 4
+
 # Symbol column width for log lines (f"...{symbol:<{SYMBOL_COL_WIDTH}}...").
 # Universe max today: BHARTIARTL.NS (13). One char headroom; the screener can
 # discover longer tickers, which then overflow the column by a few chars.

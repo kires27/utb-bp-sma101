@@ -66,7 +66,7 @@ def _payload(records):
 
 
 def test_rate_limit_retries_then_succeeds(monkeypatch):
-	monkeypatch.setattr("datasource.quotes_batch.time.sleep", lambda s: None)
+	monkeypatch.setattr("datasource.base.time.sleep", lambda s: None)
 	data = FakeYfData([YFRateLimitError(), _payload([_record()])])
 	src = QuotesBatchSource.__new__(QuotesBatchSource)
 	src._data = data
@@ -79,7 +79,7 @@ def test_rate_limit_retries_then_succeeds(monkeypatch):
 
 
 def test_rate_limit_gives_up_after_retries(monkeypatch):
-	monkeypatch.setattr("datasource.quotes_batch.time.sleep", lambda s: None)
+	monkeypatch.setattr("datasource.base.time.sleep", lambda s: None)
 	data = FakeYfData([YFRateLimitError()])
 	src = QuotesBatchSource.__new__(QuotesBatchSource)
 	src._data = data

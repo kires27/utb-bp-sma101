@@ -1,12 +1,13 @@
-from lib.transforms.prices import _clean, build_price_rows
+from lib.functions.data_types import to_float
+from lib.transforms.prices import build_price_rows
 
 
-def test_clean_none_and_nan():
-	assert _clean(None) is None
-	assert _clean(float("nan")) is None
-	assert _clean("abc") is None
-	assert _clean("12.5") == 12.5
-	assert _clean(0) == 0.0
+def test_to_float_none_and_nan():
+	assert to_float(None) is None
+	assert to_float(float("nan")) is None
+	assert to_float("abc") is None
+	assert to_float("12.5") == 12.5
+	assert to_float(0) == 0.0
 
 
 def test_build_price_rows_incremental_filter():

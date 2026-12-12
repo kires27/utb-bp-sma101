@@ -8,10 +8,10 @@ alongside event_type + event_datetime, and NULL would defeat the unique
 constraint). Missing values become '' so upsert conflict detection works.
 '''
 import json
-import traceback
-from datetime import datetime, timezone
+from datetime import datetime
 
-from lib.module.printf import printf, level as lv
+from lib.functions.data_types import utc_now
+from lib.module.printf import level as lv, log_tb
 
 
 def _parse_datetime(value) -> datetime | None:
@@ -81,7 +81,7 @@ def build_calendar_rows(events: list[dict], stock_ids: dict[str, int] | None = N
 				"country_code": country_code,
 				"period": period,
 				"raw": json.dumps(event, default=str),
-				"updated_at": datetime.now(timezone.utc),
+				"updated_at": utc_now(),
 			})
 		# Yahoo sweeps return duplicates (same event across pages/sweeps); the
 		# upsert conflict key would hit the same row twice in one command and
@@ -96,6 +96,5 @@ def build_calendar_rows(events: list[dict], stock_ids: dict[str, int] | None = N
 			deduped.append(row)
 		return deduped
 	except Exception as err:
-		tb = traceback.extract_tb(err.__traceback__)[-1]
-		printf(f"build_calendar_rows: {err} (File '{tb.filename}', line {tb.lineno})", lv.ERROR)
+		log_tb(err, lv.ERROR, "build_calendar_rows")
 		return []

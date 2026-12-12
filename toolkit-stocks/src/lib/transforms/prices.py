@@ -1,30 +1,11 @@
-import traceback
 
-from lib.module.printf import printf, level as lv
+from lib.functions.data_types import rounded, rounded_int
+from lib.module.printf import level as lv, log_tb
+from lib.transforms.common import require_stock_id
 from constants.pipeline import SYMBOL_COL_WIDTH
 
 
-def _clean(value) -> float | None:
-	try:
-		if value is None:
-			return None
-		f = float(value)
-		return None if f != f else f	# NaN check without pandas
-	except (TypeError, ValueError):
-		return None
-
-
 PRICE_DECIMALS = 4
-
-
-def _round_price(value) -> float | None:
-	f = _clean(value)
-	return None if f is None else round(f, PRICE_DECIMALS)
-
-
-def _clean_int(value) -> int | None:
-	f = _clean(value)
-	return None if f is None else round(f)
 
 
 def build_price_rows(symbol: str, stock_id: int, rows_desc: list[dict], latest_date) -> list[dict]:
@@ -38,8 +19,7 @@ def build_price_rows(symbol: str, stock_id: int, rows_desc: list[dict], latest_d
 	noise (e.g. 342.6700134277344) that pollutes the numeric columns.
 	'''
 	try:
-		if stock_id is None:
-			raise TypeError("stock_id is None")
+		require_stock_id(stock_id)
 
 		rows = []
 		for row in rows_desc:
@@ -47,22 +27,21 @@ def build_price_rows(symbol: str, stock_id: int, rows_desc: list[dict], latest_d
 			if latest_date is not None and d < str(latest_date):
 				continue
 
-			close = _round_price(row["close"])
+			close = rounded(row["close"], PRICE_DECIMALS)
 			if close is None:
 				continue
 
 			rows.append({
 				"stock_id": stock_id,
 				"date": d,
-				"open": _round_price(row.get("open")),
-				"high": _round_price(row.get("high")),
-				"low": _round_price(row.get("low")),
+				"open": rounded(row.get("open"), PRICE_DECIMALS),
+				"high": rounded(row.get("high"), PRICE_DECIMALS),
+				"low": rounded(row.get("low"), PRICE_DECIMALS),
 				"close": close,
-				"volume": _clean_int(row.get("volume")),
+				"volume": rounded_int(row.get("volume")),
 			})
 
 		return rows
 	except Exception as err:
-		tb = traceback.extract_tb(err.__traceback__)[-1]
-		printf(f"{symbol:<{SYMBOL_COL_WIDTH}}: {err} (File '{tb.filename}', line {tb.lineno})", lv.ERROR)
+		log_tb(err, lv.ERROR, f"{symbol:<{SYMBOL_COL_WIDTH}}")
 		return []

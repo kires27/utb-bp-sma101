@@ -43,13 +43,13 @@ log
 supabase-auth.json
 
 # custom
+.playwright-mcp
+src/data_cache/
+.vscode
 web/tests/results
 concept
-.vscode
-src/data_cache/
 toolkit-stocks/sql
 log/
-.playwright-mcp
 run_summary.txt
 AGENTS.md
 TODO.md

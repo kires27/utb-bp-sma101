@@ -1,14 +1,21 @@
 '''Seed stock_exchange table from static exchange list (data/exchanges.py).
 Idempotent: re-running updates session times, never duplicates rows.'''
-import traceback
 
 from psycopg2 import sql
 
+from lib.functions.data_types import utc_now
 from lib.module.printf import printf, level as lv
 from lib.supabase.init import get_connection
+from lib.supabase.sql_functions import insert_rows_bulk
 from lib.functions.stats import new_phase, count_symbol
 import constants.db_tables as dbt
 from data.exchanges import exchanges
+
+SEED_COLUMNS = [
+	"exchange_code", "mic", "short_name", "long_name", "country",
+	"timezone", "open_time", "break_start_time", "break_end_time",
+	"close_time", "week_pattern", "currency",
+]
 
 
 def _validate_seed() -> list[str]:
@@ -32,6 +39,16 @@ def _validate_seed() -> list[str]:
 	return errors
 
 
+def _seed_rows() -> list[dict]:
+	'''Static seed -> row dicts (conflict key + all updated columns).'''
+	return [
+		{**{col: ex.get(col) for col in SEED_COLUMNS},
+			"week_pattern": ex.get("week_pattern", "1111100"),
+			"updated_at": utc_now()}
+		for ex in exchanges
+	]
+
+
 def run_exchange(force: bool = False) -> dict:
 	'''Seed the stock_exchange table. force is a no-op: upsert is idempotent.'''
 	stats = new_phase("exchange", len(exchanges))
@@ -43,51 +60,18 @@ def run_exchange(force: bool = False) -> dict:
 		count_symbol(stats, False, "seed")
 		return stats
 
-	conn = get_connection()
-	cursor = conn.cursor()
-	try:
-		for ex in exchanges:
-			cursor.execute(
-				f"""
-				INSERT INTO {dbt.stock_exchange} (
-					exchange_code, mic, short_name, long_name, country,
-					timezone, open_time, break_start_time, break_end_time,
-					close_time, week_pattern, currency
-				)
-				VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-				ON CONFLICT (exchange_code) DO UPDATE SET
-					mic = EXCLUDED.mic,
-					short_name = EXCLUDED.short_name,
-					long_name = EXCLUDED.long_name,
-					country = EXCLUDED.country,
-					timezone = EXCLUDED.timezone,
-					open_time = EXCLUDED.open_time,
-					break_start_time = EXCLUDED.break_start_time,
-					break_end_time = EXCLUDED.break_end_time,
-					close_time = EXCLUDED.close_time,
-					week_pattern = EXCLUDED.week_pattern,
-					currency = EXCLUDED.currency,
-					updated_at = now()
-				""",
-				(
-					ex["exchange_code"], ex.get("mic"), ex["short_name"], ex["long_name"],
-					ex.get("country"), ex["timezone"], ex["open_time"],
-					ex.get("break_start_time"), ex.get("break_end_time"),
-					ex["close_time"],
-					ex.get("week_pattern", "1111100"), ex.get("currency"),
-				),
-			)
-			count_symbol(stats, True, rows=1)
-		conn.commit()
-	except Exception as err:
-		conn.rollback()
-		tb = traceback.extract_tb(err.__traceback__)[-1]
-		printf(f"{err} (File '{tb.filename}', line {tb.lineno})", lv.ERROR)
+	# Bulk upsert: every non-key column from EXCLUDED, updated_at re-stamped.
+	inserted = insert_rows_bulk(dbt.stock_exchange, _seed_rows(), conflict_keys=["exchange_code"])
+	if inserted:
+		count_symbol(stats, True, rows=inserted)
+	else:
 		count_symbol(stats, False, "seed")
 
 	# Coverage check: every exchange in stock table should be in the seed.
 	# Missing row = that exchange can't be session-gated later (reference data, not fatal).
 	try:
+		conn = get_connection()
+		cursor = conn.cursor()
 		cursor.execute(
 			sql.SQL("SELECT DISTINCT exchange FROM {}").format(sql.Identifier(dbt.stock))
 		)

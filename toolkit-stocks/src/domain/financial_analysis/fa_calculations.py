@@ -1,5 +1,4 @@
-import traceback
-from lib.module.printf import printf, level as lv
+from lib.module.printf import level as lv, log_tb
 
 
 def _to_float(value) -> float | None:
@@ -22,8 +21,7 @@ def _safe(numerator, denominator, fn=round, digits=4):
 			return None
 		return fn(num / den, digits)
 	except Exception as error:
-		tb = traceback.extract_tb(error.__traceback__)[-1]
-		printf(f"{error} (File '{tb.filename}', line {tb.lineno})", lv.WARNING)
+		log_tb(error, lv.WARNING)
 		return None
 
 
@@ -70,8 +68,7 @@ def earning_per_share(net_income: float, share_issued: float, dividends_on_prefe
 		dops = dops if dops is not None else 0
 		return round((num - dops) / den, 4)
 	except Exception as error:
-		tb = traceback.extract_tb(error.__traceback__)[-1]
-		printf(f"{error} (File '{tb.filename}', line {tb.lineno})", lv.WARNING)
+		log_tb(error, lv.WARNING)
 		return None
 
 
@@ -110,8 +107,7 @@ def capital_index(net_income: float, capital_expenditure: float) -> float | None
 			return None
 		return round(-num / den, 4)
 	except Exception as error:
-		tb = traceback.extract_tb(error.__traceback__)[-1]
-		printf(f"{error} (File '{tb.filename}', line {tb.lineno})", lv.WARNING)
+		log_tb(error, lv.WARNING)
 		return None
 
 
@@ -135,8 +131,7 @@ def assets_price(net_tangible_assets: float, total_liabilities: float, market_ca
 			return None
 		return round(((nta - liab) * 1.5) / mc, 4)
 	except Exception as error:
-		tb = traceback.extract_tb(error.__traceback__)[-1]
-		printf(f"{error} (File '{tb.filename}', line {tb.lineno})", lv.WARNING)
+		log_tb(error, lv.WARNING)
 		return None
 
 
@@ -167,8 +162,7 @@ def dividend_yield(ttm_dividends, price) -> float | None:
 			return None
 		return round(ttm / p * 100, 4)
 	except Exception as error:
-		tb = traceback.extract_tb(error.__traceback__)[-1]
-		printf(f"{error} (File '{tb.filename}', line {tb.lineno})", lv.WARNING)
+		log_tb(error, lv.WARNING)
 		return None
 
 
@@ -195,6 +189,5 @@ def growth_calculation(statements: list[dict], key: str) -> float | None:
 		growth = (pow((newest / oldest), 1 / len(statements)) - 1)
 		return round(growth, 4)
 	except Exception as error:
-		tb = traceback.extract_tb(error.__traceback__)[-1]
-		printf(f"{error} (File '{tb.filename}', line {tb.lineno})", lv.WARNING)
+		log_tb(error, lv.WARNING)
 		return None

@@ -1,4 +1,5 @@
 import os
+import traceback
 from datetime import datetime
 from enum import StrEnum
 
@@ -79,3 +80,13 @@ class level(StrEnum):
 	WARNING = "WARNING"
 	ERROR = "ERROR"
 	DEBUG = "DEBUG"
+
+
+def log_tb(err: BaseException, lv=level.ERROR, label: str = ""):
+	"""Log an exception with its innermost frame location. Call inside except blocks.
+	:label - optional prefix, rendered as '<label>: <err> (File ...)'."""
+	tb = traceback.extract_tb(err.__traceback__)[-1]
+	msg = f"{err} (File '{tb.filename}', line {tb.lineno})"
+	if label:
+		msg = f"{label}: {msg}"
+	printf(msg, lv)

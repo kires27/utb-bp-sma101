@@ -1,17 +1,9 @@
-import time
-import traceback
-
-from yfinance.exceptions import YFRateLimitError
-
-from lib.functions.netstats import incr_yf
-from lib.module.printf import printf, level as lv
+from datasource.base import yf_data, with_backoff, normalize_gbp
+from lib.module.printf import printf, level as lv, log_tb
 
 
 CHUNK_SIZE = 500
-MAX_RETRIES = 4
 QUOTE_URL = "https://query1.finance.yahoo.com/v7/finance/quote"
-
-GBP_STYLE_CURRENCIES = ("GBp", "GBX")
 
 
 class QuotesBatchSource:
@@ -26,9 +18,7 @@ class QuotesBatchSource:
 	'''
 
 	def __init__(self, chunk_size: int = CHUNK_SIZE):
-		from yfinance.data import YfData
-
-		self._data = YfData()
+		self._data = yf_data()
 		self._chunk_size = chunk_size
 
 	def _chunks(self, symbols: list[str]):
@@ -37,17 +27,12 @@ class QuotesBatchSource:
 
 	def _fetch_chunk(self, symbols: list[str]) -> list[dict]:
 		'''Raw quote records for one chunk, with backoff on rate limits.'''
-		for attempt in range(MAX_RETRIES):
-			incr_yf()
-			try:
-				resp = self._data.get_raw_json(QUOTE_URL, params={"symbols": ",".join(symbols)})
-				return resp.get("quoteResponse", {}).get("result") or []
-			except YFRateLimitError as err:
-				wait = 2 ** attempt
-				printf(f"quotes_batch: rate limited, retry in {wait}s ({err})", lv.WARNING)
-				time.sleep(wait)
-		printf(f"quotes_batch: giving up after {MAX_RETRIES} retries (chunk of {len(symbols)})", lv.ERROR)
-		return []
+
+		def fetch():
+			resp = self._data.get_raw_json(QUOTE_URL, params={"symbols": ",".join(symbols)})
+			return resp.get("quoteResponse", {}).get("result") or []
+
+		return with_backoff(f"quotes_batch (chunk of {len(symbols)})", fetch) or []
 
 	def fetch(self, symbols: list[str]) -> dict[str, dict]:
 		'''symbol -> normalized quote dict; symbols absent from Yahoo response are omitted.'''
@@ -56,8 +41,7 @@ class QuotesBatchSource:
 			try:
 				records = self._fetch_chunk(chunk)
 			except Exception as err:
-				tb = traceback.extract_tb(err.__traceback__)[-1]
-				printf(f"quotes_batch chunk failed: {err} (File '{tb.filename}', line {tb.lineno})", lv.ERROR)
+				log_tb(err, lv.ERROR, "quotes_batch chunk failed")
 				continue
 			for record in records:
 				symbol = record.get("symbol")
@@ -76,16 +60,8 @@ class QuotesBatchSource:
 		'''
 		price = record.get("regularMarketPrice")
 		change = record.get("regularMarketChange")
-		currency = record.get("currency")
-		# Pence-quoted symbols (LSE) report price and change in GBp; statements
-		# are in GBP. Scale both to pounds; marketCap is already base currency.
-		# Currency label normalized to the ISO code (GBP).
-		if currency in GBP_STYLE_CURRENCIES:
-			if price is not None:
-				price = price / 100
-			if change is not None:
-				change = change / 100
-			currency = "GBP"
+		# Pence-quoted symbols (LSE): statements are in GBP, scale to pounds.
+		price, change, currency = normalize_gbp(price, change, record.get("currency"))
 
 		return {
 			"stock_price": price,

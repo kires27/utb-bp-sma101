@@ -37,6 +37,24 @@ def _analyses_for(sector: str, fiscal_date: str, period: str) -> dict[int, dict]
 	return _sector_fa.get(key, {})
 
 
+def _weighted_group_scores(metrics: dict) -> tuple[float, dict]:
+	'''Average non-None metric per group -> x group weight.
+	Returns (total, {group_name: weighted}).'''
+	total = 0.0
+	category_scores = {}
+	for group_name, group in GROUPS.items():
+		scores = [
+			metrics[m]
+			for m in group["metrics"]
+			if m in metrics and metrics[m] is not None
+		]
+		avg = sum(scores) / len(scores) if scores else 0.0
+		weighted = avg * group["weight"]
+		category_scores[group_name] = round(weighted, 2)
+		total += weighted
+	return round(total, 2), category_scores
+
+
 def calculate_quality_score(
 	target_stock_id: int,
 	fiscal_date: str | date,
@@ -66,16 +84,8 @@ def calculate_quality_score(
 	# Compute quality scores for all peers to find the industry median
 	peer_quality_scores = {}
 	for sid, metrics in normalized.items():
-		peer_total = 0.0
-		for group_name, group in GROUPS.items():
-			scores = [
-				metrics[m]
-				for m in group["metrics"]
-				if m in metrics and metrics[m] is not None
-			]
-			avg = sum(scores) / len(scores) if scores else 0.0
-			peer_total += avg * group["weight"]
-		peer_quality_scores[sid] = round(peer_total, 2)
+		peer_total, _ = _weighted_group_scores(metrics)
+		peer_quality_scores[sid] = peer_total
 
 	all_scores = sorted(peer_quality_scores.values())
 	n = len(all_scores)
@@ -86,22 +96,7 @@ def calculate_quality_score(
 	else:
 		median = all_scores[n // 2]
 
-	total = 0.0
-	category_scores = {}
-	target_metrics = normalized[target_stock_id]
-
-	for group_name, group in GROUPS.items():
-		scores = [
-			target_metrics[m]
-			for m in group["metrics"]
-			if m in target_metrics and target_metrics[m] is not None
-		]
-		avg = sum(scores) / len(scores) if scores else 0.0
-		weighted = avg * group["weight"]
-		category_scores[group_name] = round(weighted, 2)
-		total += weighted
-
-	quality_score = round(total, 2)
+	quality_score, category_scores = _weighted_group_scores(normalized[target_stock_id])
 	median_comparison = round((quality_score - median) / median, 4) if median != 0 else None
 
 	return {

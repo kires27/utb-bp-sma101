@@ -172,11 +172,11 @@ def screen_all(query: EquityQuery) -> list[dict]:
 
 def _stock_row(quote: dict) -> dict:
 	'''Minimal stock row from a screener quote. Insert-only, no upsert.'''
-	from datetime import datetime, timezone
+	from lib.functions.data_types import utc_now
 
 	row = {
 		"symbol": quote.get("symbol"),
-		"maintenance_update": datetime.now(timezone.utc),
+		"maintenance_update": utc_now(),
 	}
 	name = quote.get("longName") or quote.get("shortName")
 	if name:

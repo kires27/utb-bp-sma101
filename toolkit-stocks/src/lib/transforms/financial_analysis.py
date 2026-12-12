@@ -1,9 +1,9 @@
-import traceback
-from datetime import datetime, timezone, date as dtdate
+from datetime import date as dtdate
 
 import domain.financial_analysis.fa_calculations as fac
 from lib.supabase.sql_functions import get_statements_by_stock, get_ttm_dividends
-from lib.module.printf import printf, level as lv
+from lib.module.printf import level as lv, log_tb
+from lib.transforms.common import require_stock_id, ttm_anchor, analysis_envelope
 import constants.db_tables as dbt
 from constants.pipeline import SYMBOL_COL_WIDTH
 
@@ -79,8 +79,7 @@ def build_financial_analysis(symbol: str, stock_id: int, quote: dict, fx=None, s
 	try:
 		if not isinstance(symbol, str):
 			raise TypeError(f"symbol has wrong data type: {type(symbol)}")
-		if stock_id is None:
-			raise TypeError("stock_id is None")
+		require_stock_id(stock_id)
 
 		balance_sheets = get_statements_by_stock(stock_id, dbt.balance_sheet)
 		cash_flows = get_statements_by_stock(stock_id, dbt.cash_flow, 1)
@@ -91,8 +90,7 @@ def build_financial_analysis(symbol: str, stock_id: int, quote: dict, fx=None, s
 		if not price or not market_cap:
 			raise ValueError("Quote is empty - no price or market cap")
 
-		fiscal_date = cash_flows[0].get("fiscal_date").isoformat()
-		period = "TTM"
+		fiscal_date, period = ttm_anchor(stock_id, cash_flows)
 
 		free_cash_flow = cash_flows[0].get("free_cash_flow")
 		net_tangible_assets = balance_sheets[0].get("net_tangible_assets")
@@ -132,37 +130,27 @@ def build_financial_analysis(symbol: str, stock_id: int, quote: dict, fx=None, s
 		# Yahoo-reported and likely already trading-ccy; revisit if pence
 		# storage ever lands.
 
-		return {
-			"data": {
-				"stock_id": stock_id,
-				"fiscal_date": fiscal_date,
-				"period": period,
-				"maintenance_update": datetime.now(timezone.utc).isoformat(),
-
-				"revenue_growth": fac.growth_calculation(income_statements, "total_revenue"),
-				"gross_income_growth": fac.growth_calculation(income_statements, "gross_profit"),
-				"net_income_growth": fac.growth_calculation(income_statements, "net_income"),
-				"retained_earning_growth": fac.growth_calculation(balance_sheets, "retained_earnings"),
-				"debt_growth": fac.growth_calculation(balance_sheets, "total_debt"),
-				"assets_price": fac.assets_price(stmt_side(net_tangible_assets), stmt_side(total_liabilities), market_cap),
-				"capital_index": fac.capital_index(net_income, capital_expenditure),
-				"current_ratio": fac.current_ratio(current_assets, current_liabilities),
-				"debt_to_equity": fac.debt_to_equity(total_liabilities, stockholders_equity),
-				"dividend_yield": fac.dividend_yield(ttm_dividends, price),
-				"earning_per_share": earnings_per_share,
-				"gross_margin": fac.gross_margin(gross_profit, total_revenue),
-				"net_margin": fac.net_margin(net_income, total_revenue),
-				"operating_margin": fac.operating_margin(operating_income, total_revenue),
-				"pb_ratio": fac.pb_ratio(market_cap, stmt_side(stockholders_equity)),
-				"pe_ratio": fac.pe_ratio(price, stmt_side(earnings_per_share)),
-				"payback_period": fac.payback_period(total_debt, free_cash_flow),
-				"return_on_equity": fac.return_on_equity(net_income, stockholders_equity),
-				"revenues_per_share": fac.revenues_per_share(total_revenue, share_issued),
-			},
-			"fiscal_date": fiscal_date,
-			"period": period,
-		}
+		return analysis_envelope(stock_id, fiscal_date, period, {
+			"revenue_growth": fac.growth_calculation(income_statements, "total_revenue"),
+			"gross_income_growth": fac.growth_calculation(income_statements, "gross_profit"),
+			"net_income_growth": fac.growth_calculation(income_statements, "net_income"),
+			"retained_earning_growth": fac.growth_calculation(balance_sheets, "retained_earnings"),
+			"debt_growth": fac.growth_calculation(balance_sheets, "total_debt"),
+			"assets_price": fac.assets_price(stmt_side(net_tangible_assets), stmt_side(total_liabilities), market_cap),
+			"capital_index": fac.capital_index(net_income, capital_expenditure),
+			"current_ratio": fac.current_ratio(current_assets, current_liabilities),
+			"debt_to_equity": fac.debt_to_equity(total_liabilities, stockholders_equity),
+			"dividend_yield": fac.dividend_yield(ttm_dividends, price),
+			"earning_per_share": earnings_per_share,
+			"gross_margin": fac.gross_margin(gross_profit, total_revenue),
+			"net_margin": fac.net_margin(net_income, total_revenue),
+			"operating_margin": fac.operating_margin(operating_income, total_revenue),
+			"pb_ratio": fac.pb_ratio(market_cap, stmt_side(stockholders_equity)),
+			"pe_ratio": fac.pe_ratio(price, stmt_side(earnings_per_share)),
+			"payback_period": fac.payback_period(total_debt, free_cash_flow),
+			"return_on_equity": fac.return_on_equity(net_income, stockholders_equity),
+			"revenues_per_share": fac.revenues_per_share(total_revenue, share_issued),
+		})
 	except Exception as err:
-		tb = traceback.extract_tb(err.__traceback__)[-1]
-		printf(f"{symbol:<{SYMBOL_COL_WIDTH}}: {err} (File '{tb.filename}', line {tb.lineno})", lv.ERROR)
+		log_tb(err, lv.ERROR, f"{symbol:<{SYMBOL_COL_WIDTH}}")
 		return {}

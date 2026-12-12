@@ -1,6 +1,6 @@
-import traceback
 
-from lib.module.printf import printf, level as lv
+from lib.module.printf import printf, level as lv, log_tb
+from lib.transforms.common import require_stock_id
 from constants.pipeline import SYMBOL_COL_WIDTH
 
 DIVIDEND_DECIMALS = 6
@@ -21,8 +21,7 @@ def build_dividend_rows(symbol: str, stock_id: int, events: list[dict], latest_d
 	latest_date: only events on/after this DB date are emitted (incremental sync).
 	'''
 	try:
-		if stock_id is None:
-			raise TypeError("stock_id is None")
+		require_stock_id(stock_id)
 
 		rows = []
 		for event in events:
@@ -44,8 +43,7 @@ def build_dividend_rows(symbol: str, stock_id: int, events: list[dict], latest_d
 
 		return rows
 	except Exception as err:
-		tb = traceback.extract_tb(err.__traceback__)[-1]
-		printf(f"{symbol:<{SYMBOL_COL_WIDTH}}: {err} (File '{tb.filename}', line {tb.lineno})", lv.ERROR)
+		log_tb(err, lv.ERROR, f"{symbol:<{SYMBOL_COL_WIDTH}}")
 		return []
 
 
@@ -54,8 +52,7 @@ def build_split_rows(symbol: str, stock_id: int, events: list[dict], latest_date
 	events: [{date, factor: float | None}]. Events with factor None or 0 skipped.
 	'''
 	try:
-		if stock_id is None:
-			raise TypeError("stock_id is None")
+		require_stock_id(stock_id)
 
 		rows = []
 		for event in events:
@@ -79,6 +76,5 @@ def build_split_rows(symbol: str, stock_id: int, events: list[dict], latest_date
 		rows.sort(key=lambda r: r["date"])
 		return rows
 	except Exception as err:
-		tb = traceback.extract_tb(err.__traceback__)[-1]
-		printf(f"{symbol:<{SYMBOL_COL_WIDTH}}: {err} (File '{tb.filename}', line {tb.lineno})", lv.ERROR)
+		log_tb(err, lv.ERROR, f"{symbol:<{SYMBOL_COL_WIDTH}}")
 		return []

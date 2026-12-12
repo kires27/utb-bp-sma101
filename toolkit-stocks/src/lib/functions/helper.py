@@ -1,11 +1,6 @@
 import pandas as pd
 
 
-def batch_tickers(symbols: list, batch_size=50) -> list[list]:
-	for i in range(0, len(symbols), batch_size):
-		yield symbols[i:i + batch_size]
-
-
 def evaluate_null_tolerance(
 	data: dict | list,
 	null_tolerance_p: float,

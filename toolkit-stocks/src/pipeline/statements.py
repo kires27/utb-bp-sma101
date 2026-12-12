@@ -2,7 +2,6 @@ from datetime import date, timedelta
 
 from lib.functions.stats import count_symbol, new_phase
 from lib.transforms import build_statement_rows
-from lib.transforms.statements import group_statement_records
 from lib.module.printf import printf, level as lv
 from lib.supabase.sql_functions import (
 	get_quarterly_fetch_ids, get_stamped_stock_ids, get_fresh_stock_ids,
@@ -14,7 +13,7 @@ from constants.pipeline import (
 	QUARTERLY_STAGGER_BUCKETS, REASON_LABELS, SYMBOL_COL_WIDTH,
 )
 import constants.db_tables as dbt
-from .context import valid_symbols
+from .context import valid_symbols, force_full
 
 
 # Newest annual fiscal_date must be at least this recent for a symbol to count
@@ -153,8 +152,7 @@ def run_statements(ctx, finance_type: str, db_table: str, null_tolerance: float,
 	phase_name = finance_type if period_type == "annual" else f"{finance_type}_{period_type}"
 	stats = new_phase(phase_name, len(targets))
 
-	force = getattr(ctx.args, "force", False)
-	full = getattr(ctx.args, "full", False)
+	force, full = force_full(ctx)
 	skipped_symbols: list[str] = []
 
 	if force or full:

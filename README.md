@@ -140,18 +140,21 @@ Known: `test_intrinsic_value.py` xfails on a stale golden value (163.43 vs 54.56
 
 GitHub Actions in `.github/workflows/` (Python 3.14). Workflows are `workflow_dispatch`-only — all scheduling lives in **Supabase pg_cron** (jobs `gh-dispatch-*` call the GitHub API using the `github_pat` Vault secret):
 
-| Workflow | Schedule (pg_cron, UTC) | Command |
-|---|---|---|
-| `toolkit-stocks-hourly.yml` | hourly :37 | `--phases quote --symbols db` |
-| `toolkit-stocks-daily.yml` | daily 08:23 | `--phases overview,statements,prices,dividends,splits,fa,fqs --symbols db` + verify.py |
-| `toolkit-stocks-calendar.yml` | daily 06:47 | `--phases calendar` (earnings/economic sweep) |
-| `toolkit-stocks-discover.yml` | manual only | `--phases overview,statements,prices,dividends,splits,fa,fqs --symbols screener --full` |
-| `toolkit-stocks-tests.yml` (unit job) | push/PR (`toolkit-stocks/**`) | unit + golden tests |
-| `toolkit-stocks-tests.yml` (live-smoke job) | daily 08:53 + manual dispatch | live smoke tests |
+Dispatch jobs (`gh-dispatch-*`, ordered so dependencies run first — calendar → daily → tests; all minutes rounded to the nearest 10):
+
+| Workflow | Cron job | Schedule (UTC) | Command |
+|---|---|---|---|
+| `toolkit-stocks-hourly.yml` | `gh-dispatch-hourly` | hourly :40 | `--phases quote --symbols db` |
+| `toolkit-stocks-calendar.yml` | `gh-dispatch-calendar` | daily 06:10 | `--phases calendar` (earnings/economic sweep — feeds daily's stagger gating) |
+| `toolkit-stocks-daily.yml` | `gh-dispatch-daily` | daily 08:20 | `--phases overview,statements,prices,dividends,splits,fa,fqs --symbols db` + verify.py |
+| `toolkit-stocks-tests.yml` (live-smoke job) | `gh-dispatch-tests` | daily 08:50 + manual dispatch | live smoke tests |
+| `toolkit-stocks-discover.yml` | — | manual only | `--phases overview,statements,prices,dividends,splits,fa,fqs --symbols screener --full` |
+| `toolkit-stocks-tests.yml` (unit job) | — | push/PR (`toolkit-stocks/**`) | unit + golden tests |
 
 Direct SQL maintenance jobs (pg_cron, no GitHub side):
 
 | Job | Schedule (UTC) | Command |
 |---|---|---|
-| `cron-run-details-cleanup` | daily 03:00 | purge `cron.job_run_details` > 7 days |
 | `purge-old-calendar-events` | daily 03:10 | purge `stock_economic_calendar` rows older than 6 months |
+| `purge-old-prices` | Sundays 09:20 | purge `stock_historical_price` rows older than 10 years |
+| `delete-job-run-details` | daily 12:00 | purge `cron.job_run_details` > 7 days |

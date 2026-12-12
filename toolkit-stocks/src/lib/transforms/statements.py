@@ -1,8 +1,9 @@
-import traceback
 from datetime import date
 
 from datasource.base import normalize_title, STATEMENT_FIELDS
-from lib.module.printf import printf, level as lv
+from lib.functions.data_types import to_float
+from lib.module.printf import level as lv, log_tb
+from lib.transforms.common import require_stock_id
 from constants.pipeline import SYMBOL_COL_WIDTH
 
 
@@ -17,17 +18,6 @@ def period_from_date(d: date, period_type: str) -> str:
 	elif month <= 9:
 		return "Q3"
 	return "Q4"
-
-
-def _clean_value(value):
-	'''Statement cell -> float | None.'''
-	try:
-		if value is None:
-			return None
-		f = float(value)
-		return None if f != f else f	# NaN check without pandas
-	except (TypeError, ValueError):
-		return None
 
 
 def _parse_date(raw) -> date | None:
@@ -50,8 +40,7 @@ def build_statement_rows(symbol: str, stock_id: int, grouped: list[dict], period
 		selects which DB columns the table has.
 	'''
 	try:
-		if stock_id is None:
-			raise TypeError("stock_id is None")
+		require_stock_id(stock_id)
 
 		fields = STATEMENT_FIELDS[finance_type]
 		rows: list[dict] = []
@@ -67,14 +56,13 @@ def build_statement_rows(symbol: str, stock_id: int, grouped: list[dict], period
 			}
 
 			for db_field in fields:
-				row[db_field] = _clean_value(record.get(db_field))
+				row[db_field] = to_float(record.get(db_field))
 
 			rows.append(row)
 
 		return rows
 	except Exception as err:
-		tb = traceback.extract_tb(err.__traceback__)[-1]
-		printf(f"{symbol:<{SYMBOL_COL_WIDTH}}: {err} (File '{tb.filename}', line {tb.lineno})", lv.ERROR)
+		log_tb(err, lv.ERROR, f"{symbol:<{SYMBOL_COL_WIDTH}}")
 		return []
 
 

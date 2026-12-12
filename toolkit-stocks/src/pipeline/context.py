@@ -19,6 +19,15 @@ def valid_symbols(ctx: RunContext) -> list[str]:
 	return [s for s in ctx.symbols if ctx.stock_ids.get(s) is not None]
 
 
+def force_full(ctx: RunContext) -> tuple[bool, bool]:
+	'''(force, full) run-mode flags from parsed CLI args (bypass freshness).'''
+	args = ctx.args
+	return (
+		bool(getattr(args, "force", False)),
+		bool(getattr(args, "full", False)),
+	)
+
+
 def refresh_ids(ctx: RunContext):
 	ctx.stock_ids.update(get_stock_id_map(ctx.symbols))
 

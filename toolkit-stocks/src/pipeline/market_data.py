@@ -7,7 +7,7 @@ from lib.module.printf import printf, level as lv
 from lib.supabase.sql_functions import get_latest_dates, RowFlusher
 import constants.db_tables as dbt
 from constants.pipeline import SYMBOL_COL_WIDTH
-from .context import valid_symbols
+from .context import valid_symbols, force_full
 
 EPOCH = dt.date(2000, 1, 1)
 
@@ -42,8 +42,8 @@ def run_yf(ctx, stats):
 		return
 
 	want = _want(ctx)
-	force = getattr(ctx.args, "force", False)
-	full = force or getattr(ctx.args, "full", False)
+	force, full_requested = force_full(ctx)
+	full = force or full_requested
 	# prices/dividends: DO UPDATE re-pull on force, plain insert otherwise.
 	# Splits never receive conflict keys (rebase trigger guardrail).
 	conflict = ["stock_id", "date"] if force else None

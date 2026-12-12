@@ -1,8 +1,7 @@
 import json
-import traceback
-from datetime import datetime, timezone
 
-from lib.module.printf import printf, level as lv
+from lib.functions.data_types import utc_now
+from lib.module.printf import level as lv, log_tb
 from constants.pipeline import SYMBOL_COL_WIDTH
 
 
@@ -21,7 +20,7 @@ def build_overview_row(symbol: str, profile: dict, officers: list[dict], db_meta
 	'''
 	try:
 		row = {
-			"maintenance_update": datetime.now(timezone.utc),
+			"maintenance_update": utc_now(),
 			"address": profile.get("address") or profile.get("address1"),
 			"description": profile.get("long_business_summary") or profile.get("longBusinessSummary"),
 			"employees": profile.get("full_time_employees") or profile.get("fullTimeEmployees"),
@@ -59,6 +58,5 @@ def build_overview_row(symbol: str, profile: dict, officers: list[dict], db_meta
 
 		return row
 	except Exception as err:
-		tb = traceback.extract_tb(err.__traceback__)[-1]
-		printf(f"{symbol:<{SYMBOL_COL_WIDTH}}: {err} (File '{tb.filename}', line {tb.lineno})", lv.ERROR)
+		log_tb(err, lv.ERROR, f"{symbol:<{SYMBOL_COL_WIDTH}}")
 		return {}

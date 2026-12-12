@@ -180,7 +180,7 @@ def test_sweep_failure_does_not_kill_other_regions():
 
 
 def test_rate_limit_retries_then_succeeds(monkeypatch):
-	monkeypatch.setattr(cs.time, "sleep", lambda s: None)
+	monkeypatch.setattr("datasource.base.time.sleep", lambda s: None)
 	data = FakeData([_payload([_row("AAPL")])])
 	attempts = {"n": 0}
 	original_post = data.post

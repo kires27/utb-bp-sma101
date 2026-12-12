@@ -1,103 +1,79 @@
-import traceback
-from psycopg2 import errors as p_errors
 from psycopg2 import sql
 from datetime import date as dtdate, datetime as dt_datetime
 
 from psycopg2.extras import execute_values
 
-from lib.supabase.sql_queries import query_insert, query_upsert
 from lib.functions.helper import evaluate_null_tolerance
 from lib.functions.data_types import to_date
-from lib.module.printf import printf, level as lv
+from lib.module.printf import printf, level as lv, log_tb
 from lib.supabase.init import get_connection
 import constants.db_tables as dbt
 
 
-def get_stock_id(symbol: str) -> int | None:
+def db_read(label: str, query: sql.SQL, params: tuple, mapper, fallback):
+	'''Run one SELECT, return mapper(cursor). On any DB error: log WARNING
+	and return `fallback` (callers treat it as "no data"). Loud-fail reads
+	(e.g. get_statements_by_stock) stay unwrapped.'''
 	conn = get_connection()
 	cursor = conn.cursor()
-
 	try:
-		cursor.execute(
-			sql.SQL("SELECT id FROM {} WHERE symbol = %s").format(sql.Identifier(dbt.stock)),
-			(symbol,)
-		)
-		result = cursor.fetchone()
-
-		if result is None:
-			raise ValueError(f"Stock ({symbol}) isn't in database")
-
-		return result[0]
+		cursor.execute(query, params)
+		return mapper(cursor)
 	except Exception as e:
-		printf(e, lv.WARNING)
-		return None
+		printf(f"{label} failed: {e}", lv.WARNING)
+		return fallback
+	finally:
+		cursor.close()
+
+
+def get_stock_id(symbol: str) -> int | None:
+	def map(cursor):
+		rows = cursor.fetchall()
+		if not rows:
+			raise ValueError(f"Stock ({symbol}) isn't in database")
+		return rows[0][0]
+
+	return db_read(
+		"get_stock_id",
+		sql.SQL("SELECT id FROM {} WHERE symbol = %s").format(sql.Identifier(dbt.stock)),
+		(symbol,),
+		map,
+		None,
+	)
 
 
 def get_stock_id_map(symbols: list[str]) -> dict[str, int]:
-	conn = get_connection()
-	cursor = conn.cursor()
-
-	try:
-		cursor.execute(
-			sql.SQL("SELECT symbol, id FROM {} WHERE symbol = ANY(%s)").format(sql.Identifier(dbt.stock)),
-			(symbols,)
-		)
+	def map(cursor):
 		return {row[0]: row[1] for row in cursor.fetchall()}
-	except Exception as e:
-		printf(f"get_stock_id_map failed: {e}", lv.WARNING)
-		return {}
 
-
-def get_symbol_exchanges() -> dict[str, str | None]:
-	conn = get_connection()
-	cursor = conn.cursor()
-
-	try:
-		cursor.execute(
-			sql.SQL("SELECT symbol, exchange FROM {}").format(sql.Identifier(dbt.stock))
-		)
-		return {row[0]: row[1] for row in cursor.fetchall()}
-	except Exception as e:
-		printf(f"get_symbol_exchanges failed: {e}", lv.WARNING)
-		return {}
+	return db_read(
+		"get_stock_id_map",
+		sql.SQL("SELECT symbol, id FROM {} WHERE symbol = ANY(%s)").format(sql.Identifier(dbt.stock)),
+		(symbols,),
+		map,
+		{},
+	)
 
 
 def get_symbols() -> list:
-	conn = get_connection()
-	cursor = conn.cursor()
+	def map(cursor):
+		return [row[0] for row in cursor.fetchall()]
 
-	try:
-		cursor.execute(
-			sql.SQL("SELECT symbol FROM {}").format(sql.Identifier(dbt.stock))
-		)
-		results = cursor.fetchall()
-	except Exception as e:
-		printf(f"get_symbols failed: {e}", lv.WARNING)
-		return []
-
-	if not results:
-		printf("No data fetched from database", lv.WARNING)
-		return []
-
-	return [row[0] for row in results]
+	return db_read(
+		"get_symbols",
+		sql.SQL("SELECT symbol FROM {}").format(sql.Identifier(dbt.stock)),
+		(),
+		map,
+		[],
+	)
 
 
 def get_symbol_meta(symbols: list[str]) -> dict[str, dict]:
 	'''symbol -> {name, exchange, statement_currency} for existing stock rows.
 	statement_currency = reporting currency of the financial statements
 	(yfinance financialCurrency); differs from the trading currency for ADRs.'''
-	conn = get_connection()
-	cursor = conn.cursor()
 
-	try:
-		cursor.execute(
-			sql.SQL("""
-				SELECT symbol, name, exchange, statement_currency
-				FROM {}
-				WHERE symbol = ANY(%s)
-			""").format(sql.Identifier(dbt.stock)),
-			(symbols,)
-		)
+	def map(cursor):
 		return {
 			row[0]: {
 				"name": row[1],
@@ -106,51 +82,63 @@ def get_symbol_meta(symbols: list[str]) -> dict[str, dict]:
 			}
 			for row in cursor.fetchall()
 		}
-	except Exception as e:
-		printf(f"get_symbol_meta failed: {e}", lv.WARNING)
-		return {}
+
+	return db_read(
+		"get_symbol_meta",
+		sql.SQL("""
+			SELECT symbol, name, exchange, statement_currency
+			FROM {}
+			WHERE symbol = ANY(%s)
+		""").format(sql.Identifier(dbt.stock)),
+		(symbols,),
+		map,
+		{},
+	)
 
 
-def get_latest_dates(table: str, stock_ids: list[int]) -> dict[int, dtdate]:
-	'''stock_id -> newest date present in table (batch variant of get_latest_date).'''
-	conn = get_connection()
-	cursor = conn.cursor()
+def get_latest_dates(table: str, stock_ids: list[int], column: str = "date") -> dict[int, dtdate]:
+	'''stock_id -> newest value of `column` (date | fiscal_date) in table.'''
 
-	try:
-		cursor.execute(
-			sql.SQL("""
-				SELECT stock_id, max(date)
-				FROM {}
-				WHERE stock_id = ANY(%s)
-				GROUP BY stock_id
-			""").format(sql.Identifier(table)),
-			(stock_ids,)
-		)
+	def map(cursor):
 		return {row[0]: to_date(row[1]) for row in cursor.fetchall()}
-	except Exception as e:
-		printf(f"get_latest_dates failed: {e}", lv.WARNING)
-		return {}
+
+	return db_read(
+		"get_latest_dates",
+		sql.SQL("""
+			SELECT stock_id, max({})
+			FROM {}
+			WHERE stock_id = ANY(%s)
+			GROUP BY stock_id
+		""").format(sql.Identifier(column), sql.Identifier(table)),
+		(stock_ids,),
+		map,
+		{},
+	)
+
+
+def get_latest_fiscal_dates(table: str, stock_ids: list[int]) -> dict[int, dtdate]:
+	'''stock_id -> newest fiscal_date present in table (statements use fiscal_date, not date).'''
+	return get_latest_dates(table, stock_ids, column="fiscal_date")
 
 
 def get_latest_market_times(stock_ids: list[int]) -> dict[int, dt_datetime]:
 	'''stock_id -> newest stored regular_market_time (tz-aware) from stock_quote.
 	Hourly gating: fetch/write only when the market time is newer than stored.'''
-	conn = get_connection()
-	cursor = conn.cursor()
 
-	try:
-		cursor.execute(
-			sql.SQL("""
-				SELECT stock_id, regular_market_time
-				FROM {}
-				WHERE stock_id = ANY(%s) AND regular_market_time IS NOT NULL
-			""").format(sql.Identifier(dbt.quote)),
-			(stock_ids,)
-		)
+	def map(cursor):
 		return {row[0]: row[1] for row in cursor.fetchall()}
-	except Exception as e:
-		printf(f"get_latest_market_times failed: {e}", lv.WARNING)
-		return {}
+
+	return db_read(
+		"get_latest_market_times",
+		sql.SQL("""
+			SELECT stock_id, regular_market_time
+			FROM {}
+			WHERE stock_id = ANY(%s) AND regular_market_time IS NOT NULL
+		""").format(sql.Identifier(dbt.quote)),
+		(stock_ids,),
+		map,
+		{},
+	)
 
 
 def get_missing_market_caps(stock_ids: list[int]) -> set[int]:
@@ -159,22 +147,21 @@ def get_missing_market_caps(stock_ids: list[int]) -> set[int]:
 	a rewrite the NULL is sticky (closed market, same regular_market_time).'''
 	if not stock_ids:
 		return set()
-	conn = get_connection()
-	cursor = conn.cursor()
 
-	try:
-		cursor.execute(
-			sql.SQL("""
-				SELECT stock_id
-				FROM {}
-				WHERE stock_id = ANY(%s) AND market_cap IS NULL
-			""").format(sql.Identifier(dbt.quote)),
-			(stock_ids,)
-		)
+	def map(cursor):
 		return {row[0] for row in cursor.fetchall()}
-	except Exception as e:
-		printf(f"get_missing_market_caps failed: {e}", lv.WARNING)
-		return set()
+
+	return db_read(
+		"get_missing_market_caps",
+		sql.SQL("""
+			SELECT stock_id
+			FROM {}
+			WHERE stock_id = ANY(%s) AND market_cap IS NULL
+		""").format(sql.Identifier(dbt.quote)),
+		(stock_ids,),
+		map,
+		set(),
+	)
 
 
 def get_latest_shares_outstanding(stock_ids: list[int]) -> dict[int, tuple[float, dtdate]]:
@@ -215,31 +202,30 @@ def get_latest_shares_outstanding(stock_ids: list[int]) -> dict[int, tuple[float
 	split doubles the count).'''
 	if not stock_ids:
 		return {}
-	conn = get_connection()
-	cursor = conn.cursor()
 
-	try:
-		cursor.execute(
-			sql.SQL("""
-				SELECT DISTINCT ON (stock_id) stock_id, fiscal_date,
-					COALESCE(
-						ordinary_shares_number,
-						share_issued - COALESCE(treasury_shares_number, 0),
-						share_issued
-					) AS shares_outstanding
-				FROM {}
-				WHERE stock_id = ANY(%s)
-					AND COALESCE(ordinary_shares_number, share_issued) IS NOT NULL
-				ORDER BY stock_id, fiscal_date DESC, period::text DESC
-			""").format(sql.Identifier(dbt.balance_sheet)),
-			(stock_ids,)
-		)
+	def map(cursor):
 		# share counts are numeric -> Decimal from psycopg2; cast to honor the
 		# declared float return type (Decimal * float crashes downstream).
 		return {row[0]: (float(row[2]), to_date(row[1])) for row in cursor.fetchall()}
-	except Exception as e:
-		printf(f"get_latest_shares_outstanding failed: {e}", lv.WARNING)
-		return {}
+
+	return db_read(
+		"get_latest_shares_outstanding",
+		sql.SQL("""
+			SELECT DISTINCT ON (stock_id) stock_id, fiscal_date,
+				COALESCE(
+					ordinary_shares_number,
+					share_issued - COALESCE(treasury_shares_number, 0),
+					share_issued
+				) AS shares_outstanding
+			FROM {}
+			WHERE stock_id = ANY(%s)
+				AND COALESCE(ordinary_shares_number, share_issued) IS NOT NULL
+			ORDER BY stock_id, fiscal_date DESC, period::text DESC
+		""").format(sql.Identifier(dbt.balance_sheet)),
+		(stock_ids,),
+		map,
+		{},
+	)
 
 
 def get_split_factors(stock_ids: list[int]) -> dict[int, list[tuple[dtdate, float]]]:
@@ -248,26 +234,25 @@ def get_split_factors(stock_ids: list[int]) -> dict[int, list[tuple[dtdate, floa
 	filing's share_issued (pre-split basis) to today's share basis.'''
 	if not stock_ids:
 		return {}
-	conn = get_connection()
-	cursor = conn.cursor()
 
-	try:
-		cursor.execute(
-			sql.SQL("""
-				SELECT stock_id, date, factor
-				FROM {}
-				WHERE stock_id = ANY(%s)
-				ORDER BY stock_id, date
-			""").format(sql.Identifier(dbt.stock_split)),
-			(stock_ids,)
-		)
+	def map(cursor):
 		out: dict[int, list[tuple[dtdate, float]]] = {}
 		for stock_id, date, factor in cursor.fetchall():
 			out.setdefault(stock_id, []).append((to_date(date), float(factor)))
 		return out
-	except Exception as e:
-		printf(f"get_split_factors failed: {e}", lv.WARNING)
-		return {}
+
+	return db_read(
+		"get_split_factors",
+		sql.SQL("""
+			SELECT stock_id, date, factor
+			FROM {}
+			WHERE stock_id = ANY(%s)
+			ORDER BY stock_id, date
+		""").format(sql.Identifier(dbt.stock_split)),
+		(stock_ids,),
+		map,
+		{},
+	)
 
 
 def get_quotes(stock_ids: list[int]) -> dict[int, dict]:
@@ -278,18 +263,8 @@ def get_quotes(stock_ids: list[int]) -> dict[int, dict]:
 	Symbols without a quote row are simply absent.'''
 	if not stock_ids:
 		return {}
-	conn = get_connection()
-	cursor = conn.cursor()
 
-	try:
-		cursor.execute(
-			sql.SQL("""
-				SELECT stock_id, stock_price, market_cap, currency
-				FROM {}
-				WHERE stock_id = ANY(%s)
-			""").format(sql.Identifier(dbt.quote)),
-			(stock_ids,)
-		)
+	def map(cursor):
 		return {
 			row[0]: {
 				"stock_price": row[1],
@@ -298,9 +273,18 @@ def get_quotes(stock_ids: list[int]) -> dict[int, dict]:
 			}
 			for row in cursor.fetchall()
 		}
-	except Exception as e:
-		printf(f"get_quotes failed: {e}", lv.WARNING)
-		return {}
+
+	return db_read(
+		"get_quotes",
+		sql.SQL("""
+			SELECT stock_id, stock_price, market_cap, currency
+			FROM {}
+			WHERE stock_id = ANY(%s)
+		""").format(sql.Identifier(dbt.quote)),
+		(stock_ids,),
+		map,
+		{},
+	)
 
 
 def get_fx_rates() -> dict[tuple[str, str, dtdate], float]:
@@ -309,64 +293,42 @@ def get_fx_rates() -> dict[tuple[str, str, dtdate], float]:
 	need a re-shape. Cross rates compute at read time:
 	rate(stmt -> trading) = r(trading) / r(stmt) with r(x) = USD->x rate.
 	"from"/"to" are reserved words -> always quoted via sql.Identifier.'''
-	conn = get_connection()
-	cursor = conn.cursor()
 
-	try:
-		cursor.execute(
-			sql.SQL('SELECT {}, {}, rate_date, rate FROM {}').format(
-				sql.Identifier("from"), sql.Identifier("to"), sql.Identifier(dbt.fx_rate)
-			)
-		)
+	def map(cursor):
 		return {
 			(row[0], row[1], to_date(row[2])): float(row[3])
 			for row in cursor.fetchall()
 		}
-	except Exception as e:
-		printf(f"get_fx_rates failed: {e}", lv.WARNING)
-		return {}
+
+	return db_read(
+		"get_fx_rates",
+		sql.SQL('SELECT {}, {}, rate_date, rate FROM {}').format(
+			sql.Identifier("from"), sql.Identifier("to"), sql.Identifier(dbt.fx_rate)
+		),
+		(),
+		map,
+		{},
+	)
 
 
 def get_ttm_dividends(stock_id: int) -> float:
 	'''Sum of split-adjusted dividends paid in the last 365 days (today
 	basis, same basis as prices). 0.0 for non-payers / missing history.'''
-	conn = get_connection()
-	cursor = conn.cursor()
 
-	try:
-		cursor.execute(
-			sql.SQL("""
-				SELECT COALESCE(SUM(dividend), 0)
-				FROM {}
-				WHERE stock_id = %s AND date >= CURRENT_DATE - INTERVAL '365 days'
-			""").format(sql.Identifier(dbt.dividend)),
-			(stock_id,)
-		)
+	def map(cursor):
 		return float(cursor.fetchone()[0] or 0.0)
-	except Exception as e:
-		printf(f"get_ttm_dividends failed: {e}", lv.WARNING)
-		return 0.0
 
-
-def get_latest_fiscal_dates(table: str, stock_ids: list[int]) -> dict[int, dtdate]:
-	'''stock_id -> newest fiscal_date present in table (statements use fiscal_date, not date).'''
-	conn = get_connection()
-	cursor = conn.cursor()
-
-	try:
-		cursor.execute(
-			sql.SQL("""
-				SELECT stock_id, max(fiscal_date)
-				FROM {}
-				WHERE stock_id = ANY(%s)
-				GROUP BY stock_id
-			""").format(sql.Identifier(table)),
-			(stock_ids,)
-		)
-		return {row[0]: to_date(row[1]) for row in cursor.fetchall()}
-	except Exception as e:
-		printf(f"get_latest_fiscal_dates failed: {e}", lv.WARNING)
-		return {}
+	return db_read(
+		"get_ttm_dividends",
+		sql.SQL("""
+			SELECT COALESCE(SUM(dividend), 0)
+			FROM {}
+			WHERE stock_id = %s AND date >= CURRENT_DATE - INTERVAL '365 days'
+		""").format(sql.Identifier(dbt.dividend)),
+		(stock_id,),
+		map,
+		0.0,
+	)
 
 
 def get_fresh_stock_ids(table: str, stock_ids: list[int], cutoff: dtdate) -> set[int]:
@@ -385,25 +347,24 @@ def get_stock_overview_rows(stock_ids: list[int]) -> dict[str, dict]:
 	'''
 	if not stock_ids:
 		return {}
-	conn = get_connection()
-	cursor = conn.cursor()
 
-	try:
-		cursor.execute(
-			sql.SQL("""
-				SELECT id, symbol, address, description, employees, industry,
-					key_executives, phone_number, sector, website, name,
-					exchange, city, country, zip, statement_currency
-				FROM {}
-				WHERE id = ANY(%s)
-			""").format(sql.Identifier(dbt.stock)),
-			(stock_ids,)
-		)
+	def map(cursor):
 		columns = [desc[0] for desc in cursor.description]
 		return {row[1]: dict(zip(columns, row)) for row in cursor.fetchall()}
-	except Exception as e:
-		printf(f"get_stock_overview_rows failed: {e}", lv.WARNING)
-		return {}
+
+	return db_read(
+		"get_stock_overview_rows",
+		sql.SQL("""
+			SELECT id, symbol, address, description, employees, industry,
+				key_executives, phone_number, sector, website, name,
+				exchange, city, country, zip, statement_currency
+			FROM {}
+			WHERE id = ANY(%s)
+		""").format(sql.Identifier(dbt.stock)),
+		(stock_ids,),
+		map,
+		{},
+	)
 
 
 def get_stale_stock_ids(stock_ids: list[int], days: int) -> set[int]:
@@ -415,46 +376,44 @@ def get_stale_stock_ids(stock_ids: list[int], days: int) -> set[int]:
 	'''
 	if not stock_ids:
 		return set()
-	conn = get_connection()
-	cursor = conn.cursor()
 
-	try:
-		cursor.execute(
-			sql.SQL("""
-				SELECT id
-				FROM {}
-				WHERE id = ANY(%s)
-					AND (maintenance_update IS NULL
-						OR maintenance_update < now() - make_interval(days => %s))
-			""").format(sql.Identifier(dbt.stock)),
-			(stock_ids, days)
-		)
+	def map(cursor):
 		return {row[0] for row in cursor.fetchall()}
-	except Exception as e:
-		printf(f"get_stale_stock_ids failed: {e}", lv.WARNING)
-		return set()
+
+	return db_read(
+		"get_stale_stock_ids",
+		sql.SQL("""
+			SELECT id
+			FROM {}
+			WHERE id = ANY(%s)
+				AND (maintenance_update IS NULL
+					OR maintenance_update < now() - make_interval(days => %s))
+		""").format(sql.Identifier(dbt.stock)),
+		(stock_ids, days),
+		map,
+		set(),
+	)
 
 
 def get_stamped_stock_ids(table: str, stock_ids: list[int]) -> set[int]:
 	'''stock_ids whose rows all carry an updated_at stamp (NULL stamps = legacy).'''
-	conn = get_connection()
-	cursor = conn.cursor()
 
-	try:
-		cursor.execute(
-			sql.SQL("""
-				SELECT stock_id
-				FROM {}
-				WHERE stock_id = ANY(%s)
-				GROUP BY stock_id
-				HAVING count(*) FILTER (WHERE updated_at IS NULL) = 0
-			""").format(sql.Identifier(table)),
-			(stock_ids,)
-		)
+	def map(cursor):
 		return {row[0] for row in cursor.fetchall()}
-	except Exception as e:
-		printf(f"get_stamped_stock_ids failed: {e}", lv.WARNING)
-		return set()
+
+	return db_read(
+		"get_stamped_stock_ids",
+		sql.SQL("""
+			SELECT stock_id
+			FROM {}
+			WHERE stock_id = ANY(%s)
+			GROUP BY stock_id
+			HAVING count(*) FILTER (WHERE updated_at IS NULL) = 0
+		""").format(sql.Identifier(table)),
+		(stock_ids,),
+		map,
+		set(),
+	)
 
 
 def get_stock_ids_with_annual(table: str, stock_ids: list[int]) -> set[int]:
@@ -464,22 +423,21 @@ def get_stock_ids_with_annual(table: str, stock_ids: list[int]) -> set[int]:
 	annual data, missing quarterly is a reporting-frequency reality
 	(half-yearly reporters), not a fetch failure.
 	'''
-	conn = get_connection()
-	cursor = conn.cursor()
 
-	try:
-		cursor.execute(
-			sql.SQL("""
-				SELECT DISTINCT stock_id
-				FROM {}
-				WHERE stock_id = ANY(%s) AND period = 'FY'
-			""").format(sql.Identifier(table)),
-			(stock_ids,)
-		)
+	def map(cursor):
 		return {row[0] for row in cursor.fetchall()}
-	except Exception as e:
-		printf(f"get_stock_ids_with_annual failed: {e}", lv.WARNING)
-		return set()
+
+	return db_read(
+		"get_stock_ids_with_annual",
+		sql.SQL("""
+			SELECT DISTINCT stock_id
+			FROM {}
+			WHERE stock_id = ANY(%s) AND period = 'FY'
+		""").format(sql.Identifier(table)),
+		(stock_ids,),
+		map,
+		set(),
+	)
 
 
 def get_quarterly_fetch_ids(
@@ -623,8 +581,7 @@ def get_quarterly_fetch_ids(
 				fetch_ids.add(stock_id)
 		return fetch_ids, reasons
 	except Exception as err:
-		tb = traceback.extract_tb(err.__traceback__)[-1]
-		printf(f"get_quarterly_fetch_ids: {err} (File '{tb.filename}', line {tb.lineno})", lv.ERROR)
+		log_tb(err, lv.ERROR, "get_quarterly_fetch_ids")
 		return set(), {}
 
 
@@ -645,29 +602,6 @@ def touch_statement_rows(table: str, stock_ids: list[int]):
 	except Exception as e:
 		printf(f"touch_statement_rows failed: {e}", lv.WARNING)
 		conn.rollback()
-
-
-def get_latest_date(table, stock_id, start_date="2000-01-01") -> dtdate:
-	conn = get_connection()
-	cursor = conn.cursor()
-
-	cursor.execute(
-		sql.SQL("""
-			SELECT date
-			FROM {}
-			where stock_id = %s
-			ORDER BY date DESC
-			LIMIT 1
-		""").format(sql.Identifier(table)),
-		(stock_id,)
-	)
-	result = cursor.fetchone()
-
-	if not result:
-		printf("No data fetched from database", lv.WARNING)
-		return dtdate.fromisoformat(start_date)
-
-	return to_date(result[0])
 
 
 def get_statements_by_stock(stock_id: int, table: str, limit: int = 5) -> list[dict]:
@@ -701,65 +635,24 @@ def insert_data_statement(
 	label: str = "",
 ) -> int:
 	"""
+	Insert (or upsert) one row-dict or a list of row-dicts via
+	insert_rows_bulk. :update_condition - dict whose KEYS are the conflict
+	columns (upsert); :conflict_keys - same effect as a list.
 	:null_tolerance - value 1 means allow all
-	:conflict_keys - column names forming the unique key; when set, rows are
-		upserted (ON CONFLICT ... DO UPDATE) instead of inserted (DO NOTHING)
-	:return - number of rows actually inserted/updated (excludes NULL-skips and duplicates)
+	:return - rows written (0 on empty input or DB error)
 	"""
-	conn = get_connection()
-	cursor = conn.cursor()
-	inserted = 0
-
-	try:
-		if not isinstance(statements, (list, dict)):
-			raise TypeError(f"statement has wrong data type: {type(statements)}")
-		if not statements:
-			conn.rollback()
-			return 0  # nothing to insert - not an error
-
-		obj_list = statements if isinstance(statements, list) else [statements]
-
-		for obj in obj_list:
-			if update_condition:
-				query, row = query_upsert(db_table, obj, update_condition)
-			elif conflict_keys:
-				query, row = query_upsert(
-					db_table, obj, {col: obj[col] for col in conflict_keys}
-				)
-			else:
-				query, row = query_insert(db_table, obj)
-			
-			passed_nulls, cleaned_row = evaluate_null_tolerance(row, null_tolerance)
-			if not passed_nulls:
-				printf(f"{label}: skipped, too many NULLs".rstrip(), lv.INFO)
-				continue
-
-			cursor.execute(query, cleaned_row)
-
-			if cursor.rowcount == 0:
-				printf(f"{label}: duplicate, skipped".rstrip(), lv.INFO)
-			else:
-				inserted += cursor.rowcount
-				printf(f"{label} added".rstrip(), lv.INFO)
-
-		conn.commit()
-		return inserted
-
-	except (ValueError, TypeError) as e:
-		tb = traceback.extract_tb(e.__traceback__)[-1]
-		printf(f"{e} (File '{tb.filename}', line {tb.lineno})", lv.WARNING)
-		conn.rollback()
-	except p_errors.UniqueViolation as e:
-		tb = traceback.extract_tb(e.__traceback__)[-1]
-		printf(f"Insert failed, the row already exists. (File '{tb.filename}', line {tb.lineno})", lv.ERROR)
-		conn.rollback()
-	except Exception as e:
-		tb = traceback.extract_tb(e.__traceback__)[-1]
-		printf(f"{e} (File '{tb.filename}', line {tb.lineno})", lv.ERROR)
-		conn.rollback()
+	if not isinstance(statements, (list, dict)):
+		log_tb(TypeError(f"statement has wrong data type: {type(statements)}"), lv.WARNING)
 		return 0
-	finally:
-		cursor.close()
+
+	rows = [statements] if isinstance(statements, dict) else list(statements)
+	if not rows:
+		return 0  # nothing to insert - not an error
+
+	if update_condition:
+		conflict_keys = list(update_condition.keys())
+
+	return insert_rows_bulk(db_table, rows, conflict_keys=conflict_keys, null_tolerance=null_tolerance)
 
 
 def update_row(table: str, data: dict, keys: dict, label: str = "") -> int:
@@ -797,8 +690,7 @@ def update_row(table: str, data: dict, keys: dict, label: str = "") -> int:
 			printf(f"{label} updated".rstrip(), lv.INFO)
 		return updated
 	except Exception as err:
-		tb = traceback.extract_tb(err.__traceback__)[-1]
-		printf(f"{err} (File '{tb.filename}', line {tb.lineno})", lv.ERROR)
+		log_tb(err, lv.ERROR)
 		conn.rollback()
 		return 0
 	finally:
@@ -841,7 +733,6 @@ def insert_rows_bulk(
 
 		cols = list(rows[0].keys())
 		col_sql = ", ".join(sql.Identifier(c).as_string(conn) for c in cols)
-		placeholders = "(" + ", ".join(["%s"] * len(cols)) + ")"
 		if conflict_keys:
 			key_sql = ", ".join(sql.Identifier(c).as_string(conn) for c in conflict_keys)
 			update_sql = ", ".join(f"{c} = EXCLUDED.{c}" for c in cols if c not in conflict_keys)
@@ -856,8 +747,7 @@ def insert_rows_bulk(
 		conn.commit()
 		return len(flush)
 	except Exception as e:
-		tb = traceback.extract_tb(e.__traceback__)[-1]
-		printf(f"{e} (File '{tb.filename}', line {tb.lineno})", lv.ERROR)
+		log_tb(e, lv.ERROR)
 		conn.rollback()
 		return 0
 	finally:

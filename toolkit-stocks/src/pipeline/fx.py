@@ -10,11 +10,10 @@ period="1y". force re-runs the full max backfill (idempotent upsert).
 fx_rate uses reserved words "from"/"to" as columns: writes go through
 RowFlusher (insert_rows_bulk quotes every column identifier); never
 interpolate those column names raw in SQL strings.'''
-import traceback
 
 from datasource import YFinanceSource
 from lib.functions.stats import new_phase, count_symbol
-from lib.module.printf import printf, level as lv
+from lib.module.printf import printf, level as lv, log_tb
 from lib.supabase.sql_functions import RowFlusher
 import constants.db_tables as dbt
 
@@ -38,8 +37,7 @@ def fetch_pair_rates(yfs: YFinanceSource, ccy: str, period: str) -> dict | None:
 	try:
 		return yfs.fx_history(ccy, period=period)
 	except Exception as err:
-		tb = traceback.extract_tb(err.__traceback__)[-1]
-		printf(f"fx {ccy}: {err} (File '{tb.filename}', line {tb.lineno})", lv.ERROR)
+		log_tb(err, lv.ERROR, f"fx {ccy}")
 		return None
 
 

@@ -1,4 +1,51 @@
+import time
 import re
+
+from yfinance.exceptions import YFRateLimitError
+
+from lib.functions.netstats import incr_yf
+from lib.module.printf import printf, level as lv
+from constants.pipeline import MAX_RETRIES
+
+# Pence-quoted symbols (LSE) report price and change in GBp while statements
+# are in GBP — see normalize_gbp().
+GBP_STYLE_CURRENCIES = ("GBp", "GBX")
+
+
+def yf_data():
+	'''Shared yfinance raw-request session (YfData) for non-Ticker sources.'''
+	from yfinance.data import YfData
+
+	return YfData()
+
+
+def with_backoff(label: str, fn, *args, retries: int = MAX_RETRIES, **kwargs):
+	'''Run fn with exponential backoff on Yahoo rate limits (YFRateLimitError).
+	Other exceptions propagate. After `retries` exhausted: log ERROR, return
+	None — callers treat None as "no data" (e.g. `with_backoff(...) or []`).'''
+	for attempt in range(retries):
+		incr_yf()
+		try:
+			return fn(*args, **kwargs)
+		except YFRateLimitError as err:
+			wait = 2 ** attempt
+			printf(f"{label}: rate limited, retry in {wait}s ({err})", lv.WARNING)
+			time.sleep(wait)
+	printf(f"{label}: giving up after {retries} retries", lv.ERROR)
+	return None
+
+
+def normalize_gbp(price, change, currency):
+	'''Pence-quoted symbols (LSE) report price and change in GBp; statements
+	are in GBP. Scale both to pounds; marketCap is already base currency.
+	Currency label normalized to the ISO code (GBP).'''
+	if currency in GBP_STYLE_CURRENCIES:
+		if price is not None:
+			price = price / 100
+		if change is not None:
+			change = change / 100
+		currency = "GBP"
+	return price, change, currency
 
 
 # DB statement fields and the statement line-item titles that feed them.
