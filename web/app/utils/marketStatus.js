@@ -140,23 +140,23 @@ export function getMarketStatus(exchangeInfo, now = new Date()) {
 }
 
 /** event time in the user's local timezone, e.g. "18:00" */
-export function formatEventTime(utcMs) {
-	return new Intl.DateTimeFormat(undefined, {
+export function formatEventTime(utcMs, locale = undefined) {
+	return new Intl.DateTimeFormat(locale, {
 		hour: "2-digit",
 		minute: "2-digit",
 	}).format(new Date(utcMs));
 }
 
 /** short weekday in the user's locale, e.g. "Mon" */
-export function formatEventWeekday(utcMs) {
-	return new Intl.DateTimeFormat(undefined, {
+export function formatEventWeekday(utcMs, locale = undefined) {
+	return new Intl.DateTimeFormat(locale, {
 		weekday: "short",
 	}).format(new Date(utcMs));
 }
 
 /** does the event fall on the user's current local day? */
-export function isEventToday(utcMs, nowMs = Date.now()) {
-	const ymd = new Intl.DateTimeFormat(undefined, {
+export function isEventToday(utcMs, nowMs = Date.now(), locale = undefined) {
+	const ymd = new Intl.DateTimeFormat(locale, {
 		year: "numeric",
 		month: "numeric",
 		day: "numeric",
@@ -168,25 +168,27 @@ export function isEventToday(utcMs, nowMs = Date.now()) {
  * "Updated 14:32" — time in the user's local timezone; date only when the
  * updated timestamp is not the user's current local day ("Updated 5 Nov, 14:32")
  * @param {Date|null} updatedAt
+ * @param {string} locale - BCP47 tag
+ * @param {string} label - translated "Updated" prefix
  * @returns {string} "" when unknown
  */
-export function formatUpdatedAt(updatedAt) {
+export function formatUpdatedAt(updatedAt, locale = undefined, label = "Updated") {
 	if (!updatedAt || Number.isNaN(updatedAt.getTime())) return "";
-	const time = new Intl.DateTimeFormat(undefined, {
+	const time = new Intl.DateTimeFormat(locale, {
 		hour: "2-digit",
 		minute: "2-digit",
 	}).format(updatedAt);
-	const ymd = new Intl.DateTimeFormat(undefined, {
+	const ymd = new Intl.DateTimeFormat(locale, {
 		year: "numeric",
 		month: "numeric",
 		day: "numeric",
 	});
 	if (ymd.format(updatedAt) === ymd.format(new Date())) {
-		return `Updated ${time}`;
+		return `${label} ${time}`;
 	}
-	const day = new Intl.DateTimeFormat(undefined, {
+	const day = new Intl.DateTimeFormat(locale, {
 		month: "short",
 		day: "numeric",
 	}).format(updatedAt);
-	return `Updated ${day}, ${time}`;
+	return `${label} ${day}, ${time}`;
 }

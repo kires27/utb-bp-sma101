@@ -1,0 +1,47 @@
+{
+	"labels": {
+		"sector": {
+			"technology": "Technologie",
+			"healthcare": "Zdravotnictví",
+			"financial_services": "Finanční služby",
+			"consumer_cyclical": "Cyklické spotřební zboží",
+			"consumer_defensive": "Základní spotřební zboží",
+			"industrials": "Průmysl",
+			"energy": "Energie",
+			"basic_materials": "Základní materiály",
+			"communication_services": "Komunikační služby",
+			"utilities": "Veřejné služby",
+			"real_estate": "Nemovitosti"
+		},
+		"group": {
+			"profitability": "Ziskovost",
+			"financial_stability": "Finanční stabilita",
+			"growth_quality": "Kvalita růstu",
+			"capital_discipline": "Kapitálová disciplína",
+			"market_value": "Tržní hodnota",
+			"shareholder_value": "Hodnota pro akcionáře"
+		},
+		"metric": {
+			"gross_margin": "Hrubá marže",
+			"operating_margin": "Provozní marže",
+			"net_margin": "Čistá marže",
+			"return_on_equity": "Rentabilita vlastního kapitálu",
+			"earnings_per_share": "Zisk na akcii",
+			"earning_per_share": "Zisk na akcii",
+			"debt_to_equity": "Dluh k vlastnímu kapitálu",
+			"debt_growth": "Růst dluhu",
+			"current_ratio": "Běžná likvidita",
+			"revenue_growth": "Růst tržeb",
+			"gross_income_growth": "Růst hrubého zisku",
+			"net_income_growth": "Růst čistého zisku",
+			"retained_earning_growth": "Růst nerozděleného zisku",
+			"revenues_per_share": "Tržby na akcii",
+			"capital_index": "Kapitálový index",
+			"payback_period": "Doba návratnosti",
+			"assets_price": "Cena aktiv",
+			"pe_ratio": "Poměr PE",
+			"pb_ratio": "Poměr PB",
+			"dividend_yield": "Dividendový výnos"
+		}
+	}
+}

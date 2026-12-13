@@ -1,0 +1,68 @@
+{
+	"watchlist": {
+		"symbolCount": "Počet akcií: {count}",
+		"filterPlaceholder": "Filtrovat akcie...",
+		"empty": "Ve watchlistu nejsou žádné akcie",
+		"columns": {
+			"symbol": "Symbol",
+			"gross_margin": "Hrubá marže",
+			"operating_margin": "Provozní marže",
+			"net_margin": "Čistá marže",
+			"return_on_equity": "Rentabilita vlastního kapitálu",
+			"earning_per_share": "Zisk na akcii",
+			"debt_to_equity": "Zadlužení k vlastnímu kapitálu",
+			"debt_growth": "Růst zadlužení",
+			"current_ratio": "Běžná likvidita",
+			"revenue_growth": "Růst tržeb",
+			"gross_income_growth": "Růst hrubého zisku",
+			"net_income_growth": "Růst čistého zisku",
+			"retained_earning_growth": "Růst nerozdělených zisků",
+			"revenues_per_share": "Tržby na akcii",
+			"capital_index": "Kapitálový index",
+			"payback_period": "Doba návratnosti",
+			"assets_price": "Aktiva k ceně",
+			"pe_ratio": "Poměr P/E",
+			"pb_ratio": "Poměr P/B",
+			"dividend_yield": "Dividendový výnos",
+			"quality_score": "Skóre kvality",
+			"intrinsic_value": "Vnitřní hodnota",
+			"stock_price": "Cena akcie"
+		},
+		"groups": {
+			"profitability": "Ziskovost",
+			"financial stability": "Finanční stabilita",
+			"growth quality": "Kvalita růstu",
+			"capital discipline": "Kapitálová disciplína",
+			"market value": "Tržní hodnota",
+			"shareholder value": "Hodnota pro akcionáře"
+		},
+		"switcher": {
+			"select": "Vyberte watchlist",
+			"new": "+ Nový watchlist"
+		},
+		"menu": {
+			"create": "Vytvořit watchlist",
+			"rename": "Přejmenovat watchlist",
+			"delete": "Smazat watchlist"
+		},
+		"modal": {
+			"createTitle": "Vytvořit watchlist",
+			"renameTitle": "Přejmenovat watchlist",
+			"namePlaceholder": "Název watchlistu...",
+			"createButton": "Vytvořit",
+			"renameButton": "Přejmenovat"
+		},
+		"addStock": {
+			"title": "Přidat akcii",
+			"searchPlaceholder": "Hledat společnost..."
+		},
+		"slider": {
+			"title": "Přidat do watchlistu",
+			"loading": "Načítání watchlistů...",
+			"empty": "Zatím žádné watchlisty",
+			"emptyHint": "Vytvořte svůj první watchlist níže",
+			"namePlaceholder": "Název watchlistu",
+			"create": "Vytvořit nový watchlist"
+		}
+	}
+}

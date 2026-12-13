@@ -1,5 +1,9 @@
 <script setup>
-import { URI } from "#shared/constants/routes"
+import { useLocalizedUri } from "~/utils/localizedUri"
+
+const uri = useLocalizedUri()
+
+const { t } = useI18n()
 
 const props = defineProps({
 	open: Boolean,
@@ -17,7 +21,7 @@ function isInWatchlist(symbol) {
 }
 
 function handleSelect(symbol) {
-	navigateTo(URI.tool.fa_financials(symbol))
+	navigateTo(uri.tool.fa_financials(symbol))
 }
 
 function handleAdd(symbol) {
@@ -28,8 +32,8 @@ function handleAdd(symbol) {
 <template>
 	<Modal :open="open" @close="emit('close')">
 		<div class="add-stock-modal">
-			<Text variant="h3">Add Stock</Text>
-			<Searchbar @select="handleSelect" placeholder="Search company...">
+			<Text variant="h3">{{ t("watchlist.addStock.title") }}</Text>
+			<Searchbar @select="handleSelect" :placeholder="t('watchlist.addStock.searchPlaceholder')">
 				<template #menuAction="{ item }">
 					<Button variant="secondary" size="sm" :disabled="isInWatchlist(item.symbol)"
 						@click.stop="handleAdd(item.symbol)">

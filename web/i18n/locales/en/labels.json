@@ -1,0 +1,47 @@
+{
+	"labels": {
+		"sector": {
+			"technology": "Technology",
+			"healthcare": "Healthcare",
+			"financial_services": "Financial Services",
+			"consumer_cyclical": "Consumer Cyclical",
+			"consumer_defensive": "Consumer Defensive",
+			"industrials": "Industrials",
+			"energy": "Energy",
+			"basic_materials": "Basic Materials",
+			"communication_services": "Communication Services",
+			"utilities": "Utilities",
+			"real_estate": "Real Estate"
+		},
+		"group": {
+			"profitability": "Profitability",
+			"financial_stability": "Financial Stability",
+			"growth_quality": "Growth Quality",
+			"capital_discipline": "Capital Discipline",
+			"market_value": "Market Value",
+			"shareholder_value": "Shareholder Value"
+		},
+		"metric": {
+			"gross_margin": "Gross Margin",
+			"operating_margin": "Operating Margin",
+			"net_margin": "Net Margin",
+			"return_on_equity": "Return on Equity",
+			"earnings_per_share": "Earnings Per Share",
+			"earning_per_share": "Earnings Per Share",
+			"debt_to_equity": "Debt to Equity",
+			"debt_growth": "Debt Growth",
+			"current_ratio": "Current Ratio",
+			"revenue_growth": "Revenue Growth",
+			"gross_income_growth": "Gross Income Growth",
+			"net_income_growth": "Net Income Growth",
+			"retained_earning_growth": "Retained Earning Growth",
+			"revenues_per_share": "Revenues Per Share",
+			"capital_index": "Capital Index",
+			"payback_period": "Payback Period",
+			"assets_price": "Assets Price",
+			"pe_ratio": "PE Ratio",
+			"pb_ratio": "PB Ratio",
+			"dividend_yield": "Dividend Yield"
+		}
+	}
+}

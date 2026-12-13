@@ -3,7 +3,9 @@ import { ref, reactive, onMounted } from "vue"
 import { API } from "#shared/constants/routes"
 import { cached, invalidatePrefix } from "~/utils/cache"
 
-useHead({ title: "MEIC — Global Index" })
+const { t } = useI18n()
+
+useHead(() => ({ title: t("page.globalIndex") }))
 
 const stocks = ref([])
 const offset = ref(0)
@@ -57,7 +59,7 @@ const wl = reactive({
 				:disabled="loading"
 				@click="loadMore"
 			>
-				{{ loading ? "Loading..." : "Load more" }}
+				{{ loading ? t("common.loading") : t("globalIndex.loadMore") }}
 			</Button>
 		</div>
 	</Container>

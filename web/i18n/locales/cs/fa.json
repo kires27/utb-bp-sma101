@@ -1,0 +1,73 @@
+{
+	"fa": {
+		"search": {
+			"title": "Vyhledat akcii",
+			"subtitle": "Hledejte podle tickeru nebo názvu společnosti a zobrazte si finanční ukazatele, vnitřní hodnotu a profil.",
+			"recentSymbols": "Nedávné symboly",
+			"clear": "Vymazat"
+		},
+		"tabs": {
+			"profile": "Profil"
+		},
+		"shell": {
+			"addToWatchlist": "přidat do watchlistu",
+			"staleData": "zpožděná data",
+			"marketOpen": "Trh otevřen",
+			"marketClosed": "Trh zavřen",
+			"updated": "Aktualizováno"
+		},
+		"financials": {
+			"error": "Chyba: {message}",
+			"qualityScore": "Skóre finanční kvality",
+			"score": "Skóre",
+			"higherThanAverage": "Vyšší než průměr",
+			"chartAlt": "Graf finanční analýzy"
+		},
+		"iv": {
+			"insight": "Přehled analýzy",
+			"growthLead": "Růst peněžních toků za posledních {years} let si udržel CAGR",
+			"growthTail": "Tato volatilita je zohledněna v rizikově upraveném terminálním násobku.",
+			"assumptions": "Předpoklady",
+			"projectionHorizon": "Horizont projekce (roky)",
+			"growthDiscount": "Diskontní sazba růstu (%)",
+			"cashFlowDiscount": "Diskontní sazba peněžních toků (%)",
+			"marginOfSafety": "Bezpečnostní marže (%)",
+			"intrinsicValue": "Vnitřní hodnota",
+			"marketCap": "Tržní kapitalizace",
+			"perShare": "Vnitřní hodnota na akcii",
+			"upside": "potenciál {value}",
+			"projectedFcf": "Projektované volné peněžní toky",
+			"errorFetching": "Chyba při načítání dat",
+			"chartAlt": "Graf projektovaných volných peněžních toků"
+		},
+		"profile": {
+			"companyInfo": "Informace o společnosti",
+			"description": "Popis",
+			"leadership": "Vedení",
+			"dividendHistory": "Historie dividend",
+			"stockSplits": "Štěpení akcií",
+			"noDividends": "Žádná historie dividend",
+			"noSplits": "Žádné štěpení akcií",
+			"age": "věk: {age}",
+			"fullName": "Celý název",
+			"founded": "Založeno",
+			"headquarters": "Sídlo",
+			"employees": "Zaměstnanci",
+			"sector": "Sektor",
+			"industry": "Obor",
+			"exchange": "Burza",
+			"currency": "Měna",
+			"fiscalYearEnd": "Konec fiskálního roku",
+			"december": "prosince",
+			"website": "Web",
+			"dividendSummary": "{latest} naposledy · {payments} plateb od {year}",
+			"yearPayments": "{payments} plateb · {total}"
+		},
+		"validation": {
+			"plusNotAllowed": "Symbol + není povolen",
+			"mustBeNumber": "Musí být číslo",
+			"range0to100": "Musí být v rozmezí 0 až 100",
+			"horizonRange": "Musí být celé číslo od 3 do 10"
+		}
+	}
+}

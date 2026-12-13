@@ -2,6 +2,17 @@
 import { useToast } from "~/utils/toast"
 
 const { toasts, removeToast } = useToast()
+
+const localeHead = useLocaleHead({
+	addDirAttribute: true,
+	addSeoAttributes: true,
+})
+
+useHead(() => ({
+	htmlAttrs: localeHead.value.htmlAttrs,
+	link: localeHead.value.link,
+	meta: localeHead.value.meta,
+}))
 </script>
 
 <template>

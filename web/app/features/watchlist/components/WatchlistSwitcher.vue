@@ -1,6 +1,8 @@
 <script setup>
 import { ref } from "vue"
 
+const { t } = useI18n()
+
 const props = defineProps({
 	watchlists: { type: Array, default: () => [] },
 	selectedId: { type: [Number, String], default: null },
@@ -25,7 +27,7 @@ function create() {
 	<div class="wl-switcher" :class="{ open: showSwitcher }">
 		<Button variant="secondary" @click.stop="showSwitcher = !showSwitcher">
 			<Text variant="body-sm">{{
-				watchlists.find((w) => w.id === selectedId)?.name || "Select Watchlist"
+				watchlists.find((w) => w.id === selectedId)?.name || t("watchlist.switcher.select")
 			}}</Text>
 			<span class="wl-chevron">▾</span>
 		</Button>
@@ -39,7 +41,7 @@ function create() {
 				<span class="wl-item-check">✓</span>
 			</div>
 			<Button variant="secondary" wide @click="create">
-				<Text variant="label" tone="green" weight="light">+ New Watchlist</Text>
+				<Text variant="label" tone="green" weight="light">{{ t("watchlist.switcher.new") }}</Text>
 			</Button>
 		</DropdownMenu>
 

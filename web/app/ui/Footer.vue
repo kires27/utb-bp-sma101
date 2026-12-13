@@ -1,6 +1,10 @@
 <script setup>
 import logo from "~/assets/brand/logo.png"
-import { URI } from "~~/shared/constants/routes";
+import { useLocalizedUri } from "~/utils/localizedUri";
+
+const { t } = useI18n();
+
+const uri = useLocalizedUri();
 
 defineProps({
 	fullMode: {
@@ -11,26 +15,26 @@ defineProps({
 
 const email = ref("")
 
-const footerLinks = {
+const footerLinks = computed(() => ({
 	product: [
-		{ label: "List of symbols", to: URI.listStocks },
-		{ label: "Features", to: "/#features" },
-		{ label: "Pricing", to: "/#pricing" },
-		{ label: "Roadmap", to: "#" },
+		{ label: t("home.footer.links.listOfSymbols"), to: uri.listStocks },
+		{ label: t("home.footer.links.features"), to: "/#features" },
+		{ label: t("home.footer.links.pricing"), to: "/#pricing" },
+		{ label: t("home.footer.links.roadmap"), to: "#" },
 	],
 	resources: [
-		{ label: "Help Center", to: "#" },
-		{ label: "Tutorials", to: "#" },
-		{ label: "Market Data", to: "#" },
-		{ label: "API Docs", to: "#" },
+		{ label: t("home.footer.links.helpCenter"), to: "#" },
+		{ label: t("home.footer.links.tutorials"), to: "#" },
+		{ label: t("home.footer.links.marketData"), to: "#" },
+		{ label: t("home.footer.links.apiDocs"), to: "#" },
 	],
 	company: [
-		{ label: "About", to: URI.about },
-		{ label: "Blog", to: "#" },
-		{ label: "Contact", to: "#" },
-		{ label: "Support", to: "#" },
+		{ label: t("home.footer.links.about"), to: uri.about },
+		{ label: t("home.footer.links.blog"), to: "#" },
+		{ label: t("home.footer.links.contact"), to: "#" },
+		{ label: t("home.footer.links.support"), to: "#" },
 	],
-}
+}))
 
 const year = new Date().getFullYear();
 </script>
@@ -44,8 +48,7 @@ const year = new Date().getFullYear();
 					<Branding show="name" />
 
 					<Text variant="body-sm" tone="muted" class="footer-desc">
-						Make investing easy with powerful fundamental analysis tools and smart
-						watchlists. Track, analyze, and grow your portfolio.
+						{{ t("home.footer.tagline") }}
 					</Text>
 					<div style="display: flex;">
 						<Input v-model="email" type="email" placeholder="your@email.com" has-button>
@@ -57,7 +60,7 @@ const year = new Date().getFullYear();
 				</div>
 
 				<div class="footer-col">
-					<Text variant="label" class="footer-col-title">Product</Text>
+					<Text variant="label" class="footer-col-title">{{ t("home.footer.columns.product") }}</Text>
 					<ul class="footer-links">
 						<li v-for="link in footerLinks.product" :key="link.label">
 							<NuxtLink :to="link.to">
@@ -68,7 +71,7 @@ const year = new Date().getFullYear();
 				</div>
 
 				<div class="footer-col">
-					<Text variant="label" class="footer-col-title">Resources</Text>
+					<Text variant="label" class="footer-col-title">{{ t("home.footer.columns.resources") }}</Text>
 					<ul class="footer-links">
 						<li v-for="link in footerLinks.resources" :key="link.label">
 							<NuxtLink :to="link.to">
@@ -79,7 +82,7 @@ const year = new Date().getFullYear();
 				</div>
 
 				<div class="footer-col footer-col--last">
-					<Text variant="label" class="footer-col-title">Company</Text>
+					<Text variant="label" class="footer-col-title">{{ t("home.footer.columns.company") }}</Text>
 					<ul class="footer-links">
 						<li v-for="link in footerLinks.company" :key="link.label">
 							<NuxtLink :to="link.to">
@@ -92,16 +95,16 @@ const year = new Date().getFullYear();
 		</div>
 
 		<Section class="footer-bottom">
-			<Text variant="body-sm" tone="muted">©{{ year }} SMA101. All rights reserved.</Text>
+			<Text variant="body-sm" tone="muted">{{ t("home.footer.copyright", { year }) }}</Text>
 			<div class="footer-legal">
-				<NuxtLink :to="URI.privacy">
-					<Text variant="body-sm" tone="muted" link>Privacy Policy</Text>
+				<NuxtLink :to="uri.privacy">
+					<Text variant="body-sm" tone="muted" link>{{ t("page.privacy") }}</Text>
 				</NuxtLink>
-				<NuxtLink :to="URI.terms">
-					<Text variant="body-sm" tone="muted" link>Terms of Service</Text>
+				<NuxtLink :to="uri.terms">
+					<Text variant="body-sm" tone="muted" link>{{ t("page.terms") }}</Text>
 				</NuxtLink>
-				<NuxtLink :to="URI.disclaimer">
-					<Text variant="body-sm" tone="muted" link>Disclaimer</Text>
+				<NuxtLink :to="uri.disclaimer">
+					<Text variant="body-sm" tone="muted" link>{{ t("page.disclaimer") }}</Text>
 				</NuxtLink>
 			</div>
 		</Section>

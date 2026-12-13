@@ -1,7 +1,11 @@
 <script setup>
-import { URI } from '#shared/constants/routes'
+import { useLocalizedUri } from "~/utils/localizedUri"
 import { Icon } from '@iconify/vue'
 import { validateRegistrationInput } from '#shared/validators/user-registration'
+
+const uri = useLocalizedUri()
+
+const { t } = useI18n()
 
 const route = useRoute()
 
@@ -46,10 +50,30 @@ const extractErrorMessage = (err, fallback) => {
 	)
 }
 
+// #shared returns raw messages; map the known ones to auth.* keys
+// at this call site so the validators stay locale-agnostic.
+const VALIDATION_ERROR_KEYS = {
+	'Please enter a valid email': 'auth.errors.invalidEmail',
+	'Password must be at least 8 characters': 'auth.errors.passwordLength',
+	'Password must contain lowercase and uppercase letters':
+		'auth.errors.passwordCase',
+	'Password must contain a number': 'auth.errors.passwordNumber',
+}
+
+const translateValidationErrors = (errors) => {
+	return Object.values(errors)
+		.map((message) =>
+			VALIDATION_ERROR_KEYS[message]
+				? t(VALIDATION_ERROR_KEYS[message])
+				: message,
+		)
+		.join(', ')
+}
+
 const handleSubmit = async () => {
 	if (isLogin.value) {
 		if (!email.value || !password.value) {
-			error.value = 'Please fill in all fields'
+			error.value = t('auth.errors.fillAllFields')
 			return
 		}
 
@@ -66,11 +90,12 @@ const handleSubmit = async () => {
 			if (authError) {
 				error.value = authError.message
 			} else {
-				info.value = 'Login successful!'
-				navigateTo(URI.home)
+				info.value = t('auth.info.loginSuccess')
+				navigateTo(uri.home)
 			}
 		} catch (err) {
-			error.value = err instanceof Error ? err.message : 'Unknown error'
+			error.value =
+				err instanceof Error ? err.message : t('auth.errors.unknown')
 		} finally {
 			loading.value = false
 		}
@@ -78,12 +103,12 @@ const handleSubmit = async () => {
 		const validation = validateRegistrationInput(email.value, password.value)
 
 		if (!validation.isValid) {
-			error.value = Object.values(validation.errors).join(', ')
+			error.value = translateValidationErrors(validation.errors)
 			return
 		}
 
 		if (password.value !== confirmPassword.value) {
-			error.value = 'Passwords do not match'
+			error.value = t('auth.errors.passwordMismatch')
 			return
 		}
 
@@ -97,25 +122,27 @@ const handleSubmit = async () => {
 				body: { email: email.value, password: password.value },
 			})
 
-			info.value = 'Account created! Please check your email to confirm.'
+			info.value = t('auth.info.registrationSuccess')
 		} catch (err) {
-			error.value = extractErrorMessage(err, 'Registration failed')
+			error.value = extractErrorMessage(err, t('auth.errors.registrationFailed'))
 		} finally {
 			loading.value = false
 		}
 	}
 }
 
-const handleGoogleLogin = async () => {
-	const { error: googleError } = await supabase.auth.signInWithOAuth({
-		provider: 'google'
-	})
-	if (googleError) error.value = googleError.message
-}
+// GOOGLE LOGIN — DEACTIVATED
+// (re-enable: uncomment + re-enable Google provider in Supabase Auth)
+// const handleGoogleLogin = async () => {
+// 	const { error: googleError } = await supabase.auth.signInWithOAuth({
+// 		provider: 'google'
+// 	})
+// 	if (googleError) error.value = googleError.message
+// }
 
 const handleForgotPassword = async () => {
 	if (!email.value) {
-		error.value = 'Please enter your email address'
+		error.value = t('auth.errors.emailRequired')
 		return
 	}
 
@@ -131,10 +158,11 @@ const handleForgotPassword = async () => {
 		if (resetError) {
 			error.value = resetError.message
 		} else {
-			info.value = 'Password reset email sent!'
+			info.value = t('auth.info.resetEmailSent')
 		}
 	} catch (err) {
-		error.value = err instanceof Error ? err.message : 'Unknown error'
+		error.value =
+			err instanceof Error ? err.message : t('auth.errors.unknown')
 	} finally {
 		loading.value = false
 	}
@@ -145,51 +173,51 @@ const handleForgotPassword = async () => {
 	<Container hAlign="center">
 		<Section class="auth-section">
 			<div class="card">
-				<Text variant="h3">{{ isLogin ? 'Sign in' : 'Sign up' }}</Text>
+				<Text variant="h3">{{ isLogin ? t('auth.signIn') : t('auth.signUp') }}</Text>
 
 				<form class="form" @submit.prevent="handleSubmit">
 					<div class="form-group">
-						<Text variant="label">Email or mobile</Text>
-						<Input v-model="email" type="text" placeholder="Email or mobile phone number" />
+						<Text variant="label">{{ t('auth.emailOrPhone') }}</Text>
+						<Input v-model="email" type="text" :placeholder="t('auth.emailOrPhonePlaceholder')" autocomplete="username" />
 					</div>
 
 					<div class="form-group">
-						<Text variant="label">Password</Text>
-						<Input v-model="password" type="password" placeholder="Password" @focus="handlePasswordFocus" />
+						<Text variant="label">{{ t('auth.password') }}</Text>
+						<Input v-model="password" type="password" :placeholder="t('auth.password')"
+							:autocomplete="isLogin ? 'current-password' : 'new-password'" @focus="handlePasswordFocus" />
 						<Transition name="fade-slide">
 							<div v-if="!isLogin && showPasswordChecks" class="password-checks">
 								<div class="check-row" :class="{ met: passwordChecks.case }">
 									<Icon :icon="passwordChecks.case
 										? 'material-symbols:check-circle'
 										: 'material-symbols:check-circle-outline'" width="16" height="16" />
-									<Text variant="body-sm" tone="muted">Lowercase & uppercase letters</Text>
+									<Text variant="body-sm" tone="muted">{{ t('auth.passwordChecks.case') }}</Text>
 								</div>
 								<div class="check-row" :class="{ met: passwordChecks.length }">
 									<Icon :icon="passwordChecks.length
 										? 'material-symbols:check-circle'
 										: 'material-symbols:check-circle-outline'" width="16" height="16" />
-									<Text variant="body-sm" tone="muted">At least 8 characters</Text>
+									<Text variant="body-sm" tone="muted">{{ t('auth.passwordChecks.length') }}</Text>
 								</div>
 								<div class="check-row" :class="{ met: passwordChecks.number }">
 									<Icon :icon="passwordChecks.number
 										? 'material-symbols:check-circle'
 										: 'material-symbols:check-circle-outline'" width="16" height="16" />
-									<Text variant="body-sm" tone="muted">Contains a number</Text>
+									<Text variant="body-sm" tone="muted">{{ t('auth.passwordChecks.number') }}</Text>
 								</div>
 							</div>
 						</Transition>
 					</div>
 
 					<div class="form-group" v-if="!isLogin">
-						<Text variant="label">Confirm password</Text>
-						<Input v-model="confirmPassword" type="password" placeholder="Confirm password" />
+						<Text variant="label">{{ t('auth.confirmPassword') }}</Text>
+						<Input v-model="confirmPassword" type="password" :placeholder="t('auth.confirmPassword')" autocomplete="new-password" />
 					</div>
 
 					<div class="row" v-if="isLogin">
-						<Checkbox v-model="rememberMe" label="Remember me" />
+						<Checkbox v-model="rememberMe" :label="t('auth.rememberMe')" />
 						<NuxtLink>
-							<Text variant="label" tone="muted" link @click.prevent="handleForgotPassword">Forgot
-								password</Text>
+							<Text variant="label" tone="muted" link @click.prevent="handleForgotPassword">{{ t('auth.forgotPassword') }}</Text>
 						</NuxtLink>
 					</div>
 
@@ -197,9 +225,11 @@ const handleForgotPassword = async () => {
 					<p v-if="info" class="info-text">{{ info }}</p>
 
 					<Button variant="primary" wide type="submit" :disabled="loading">
-						{{ loading ? 'Please wait...' : (isLogin ? 'SIGN IN' : 'SIGN UP') }}
+						{{ loading ? t('auth.pleaseWait') : (isLogin ? t('auth.signInUpper') : t('auth.signUpUpper')) }}
 					</Button>
 
+					<!-- GOOGLE LOGIN — DEACTIVATED
+					(re-enable: uncomment + re-enable Google provider in Supabase Auth)
 					<div class="or-text">
 						<Text variant="label" tone="muted">or</Text>
 					</div>
@@ -211,11 +241,12 @@ const handleForgotPassword = async () => {
 							Continue with Google
 						</Text>
 					</Button>
+					-->
 
-					<NuxtLink :to="isLogin ? URI.user.register : URI.user.login">
+					<NuxtLink :to="isLogin ? uri.user.register : uri.user.login">
 						<Button wide>
 							<Text variant="body-sm">
-								{{ isLogin ? 'Create account' : 'Already have an account?' }}
+								{{ isLogin ? t('auth.createAccount') : t('auth.haveAccount') }}
 							</Text>
 						</Button>
 					</NuxtLink>

@@ -1,4 +1,6 @@
 <script setup>
+const { t } = useI18n();
+
 defineProps({
 	name: {
 		type: String,
@@ -30,7 +32,7 @@ defineProps({
 <template>
 	<div :class="['pricing-card', { 'pricing-card--popular': popular }]">
 		<div v-if="popular" class="popular-mark">
-			<Text variant="label" tone="muted">Most Popular</Text>
+			<Text variant="label" tone="muted">{{ t("home.pricing.mostPopular") }}</Text>
 		</div>
 		<Text variant="label" tone="muted" class="plan-name">{{ name }}</Text>
 		<Text variant="h1">{{ price }}</Text>

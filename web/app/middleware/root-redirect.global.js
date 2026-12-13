@@ -1,7 +1,10 @@
 import { URI } from "~~/shared/constants/routes";
 
 export default defineNuxtRouteMiddleware((to) => {
-	if (to.path === URI.home) {
-		return navigateTo(URI.tool.fa);
+	const localePath = useLocalePath();
+	const home = localePath(URI.home);
+
+	if (to.path === home || to.path === `${home}/`) {
+		return navigateTo(localePath(URI.tool.fa));
 	}
 });

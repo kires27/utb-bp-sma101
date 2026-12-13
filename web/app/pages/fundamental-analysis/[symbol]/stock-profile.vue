@@ -3,7 +3,12 @@ import { cached } from "~/utils/cache"
 import { API } from "#shared/constants/routes"
 import { formatCurrency } from "~/utils/formatData"
 
-useHead({ title: "MEIC — Company Profile" })
+import { useLabels } from "~/utils/labels"
+
+const { t, locale } = useI18n()
+const labels = useLabels()
+
+useHead(() => ({ title: t("page.stockProfile") }))
 
 const route = useRoute()
 const symbol = computed(() =>
@@ -55,21 +60,21 @@ const formatDividend = (amount) => {
 	if (amount == null || isNaN(amount)) return null
 	const a = Number(amount)
 	return a >= 1
-		? formatCurrency(a, quoteData.value?.currency, 2)
-		: formatCurrency(a, quoteData.value?.currency, 6)
+		? formatCurrency(a, quoteData.value?.currency, 2, locale.value)
+		: formatCurrency(a, quoteData.value?.currency, 6, locale.value)
 }
 
 const companyInfo = computed(() => [
-	{ label: "Full Name", value: stockData.value?.name },
-	{ label: "Founded", value: "2003" },
-	{ label: "Headquarters", value: stockData.value?.address + ", " + stockData.value?.city },
-	{ label: "Employees", value: stockData.value?.employees },
-	{ label: "Sector", value: stockData.value?.sector },
-	{ label: "Industry", value: stockData.value?.industry },
-	{ label: "Exchange", value: stockData.value?.exchange },
-	{ label: "Currency", value: quoteData.value?.currency },
-	{ label: "Fiscal Year End", value: "December" },
-	{ label: "Website", value: stockData.value?.website, link: true },
+	{ label: t("fa.profile.fullName"), value: stockData.value?.name },
+	{ label: t("fa.profile.founded"), value: "2003" },
+	{ label: t("fa.profile.headquarters"), value: stockData.value?.address + ", " + stockData.value?.city },
+	{ label: t("fa.profile.employees"), value: stockData.value?.employees },
+	{ label: t("fa.profile.sector"), value: labels.sector(stockData.value?.sector) },
+	{ label: t("fa.profile.industry"), value: stockData.value?.industry },
+	{ label: t("fa.profile.exchange"), value: stockData.value?.exchange },
+	{ label: t("fa.profile.currency"), value: quoteData.value?.currency },
+	{ label: t("fa.profile.fiscalYearEnd"), value: t("fa.profile.december") },
+	{ label: t("fa.profile.website"), value: stockData.value?.website, link: true },
 ])
 
 const description = computed(() => [stockData.value?.description])
@@ -105,7 +110,7 @@ onBeforeUnmount(() => ro?.disconnect())
 			<!-- Company Info -->
 			<div class="cell">
 				<div class="cell-header">
-					<Text variant="label">Company Info</Text>
+					<Text variant="label">{{ t("fa.profile.companyInfo") }}</Text>
 				</div>
 				<table class="info-table">
 					<tbody>
@@ -127,7 +132,7 @@ onBeforeUnmount(() => ro?.disconnect())
 			<!-- Description -->
 			<div class="cell description-cell">
 				<div class="cell-header">
-					<Text variant="label">Description</Text>
+					<Text variant="label">{{ t("fa.profile.description") }}</Text>
 				</div>
 				<Text v-for="(text, idx) in description" :key="idx" variant="body-sm" tone="muted" class="desc-text">
 					{{ text }}
@@ -137,7 +142,7 @@ onBeforeUnmount(() => ro?.disconnect())
 			<!-- Leadership -->
 			<div ref="leadershipCell" class="cell">
 				<div class="cell-header">
-					<Text variant="label">Leadership</Text>
+					<Text variant="label">{{ t("fa.profile.leadership") }}</Text>
 				</div>
 				<div v-for="person in leadership" :key="person.name" class="person-row">
 					<div class="person-avatar">
@@ -147,7 +152,7 @@ onBeforeUnmount(() => ro?.disconnect())
 						<Text variant="body-sm" weight="medium">{{ person.name }}</Text>
 						<Text variant="body-sm" tone="muted">{{ person.title }}</Text>
 					</div>
-					<Text v-if="person.age" variant="body-sm" tone="muted" class="person-since">age: {{ person.age
+					<Text v-if="person.age" variant="body-sm" tone="muted" class="person-since">{{ t("fa.profile.age", { age: person.age })
 					}}</Text>
 				</div>
 			</div>
@@ -155,13 +160,16 @@ onBeforeUnmount(() => ro?.disconnect())
 			<!-- Dividend History -->
 			<div class="cell dividend-cell" :style="{ maxHeight: dividendMaxHeight }">
 				<div class="cell-header">
-					<Text variant="label">Dividend History</Text>
+					<Text variant="label">{{ t("fa.profile.dividendHistory") }}</Text>
 				</div>
 				<template v-if="dividendYears.length">
 					<div class="dividend-summary">
 						<Text variant="body-sm" tone="muted">
-							{{ formatDividend(dividendYears[0].payments[0].amount) }} latest · {{ (events.dividends ?? []).length }} payments since
-							{{ dividendYears[dividendYears.length - 1].year }}
+							{{ t("fa.profile.dividendSummary", {
+								latest: formatDividend(dividendYears[0].payments[0].amount),
+								payments: (events.dividends ?? []).length,
+								year: dividendYears[dividendYears.length - 1].year,
+							}) }}
 						</Text>
 					</div>
 					<div class="scroll-list">
@@ -169,7 +177,7 @@ onBeforeUnmount(() => ro?.disconnect())
 							<div class="year-header">
 								<Text variant="body-sm" weight="medium">{{ y.year }}</Text>
 								<Text variant="body-sm" tone="muted">
-									{{ y.payments.length }} payments · {{ formatDividend(y.total) }}
+									{{ t("fa.profile.yearPayments", { payments: y.payments.length, total: formatDividend(y.total) }) }}
 								</Text>
 							</div>
 							<div v-for="p in y.payments" :key="p.date" class="payment-row">
@@ -179,13 +187,13 @@ onBeforeUnmount(() => ro?.disconnect())
 						</div>
 					</div>
 				</template>
-				<Text v-else variant="body-sm" tone="muted">No dividend history</Text>
+				<Text v-else variant="body-sm" tone="muted">{{ t("fa.profile.noDividends") }}</Text>
 			</div>
 
 			<!-- Stock Splits -->
 			<div class="cell">
 				<div class="cell-header">
-					<Text variant="label">Stock Splits</Text>
+					<Text variant="label">{{ t("fa.profile.stockSplits") }}</Text>
 				</div>
 				<table v-if="events?.splits?.length" class="info-table">
 					<tbody>
@@ -195,7 +203,7 @@ onBeforeUnmount(() => ro?.disconnect())
 						</tr>
 					</tbody>
 				</table>
-				<Text v-else variant="body-sm" tone="muted">No stock splits</Text>
+				<Text v-else variant="body-sm" tone="muted">{{ t("fa.profile.noSplits") }}</Text>
 			</div>
 
 		</div>

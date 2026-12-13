@@ -1,0 +1,143 @@
+{
+	"settings": {
+		"header": {
+			"label": "// Account",
+			"title": "Settings"
+		},
+		"profile": {
+			"title": "Profile",
+			"renewal": "Renewal {date}",
+			"managePlan": "Manage Plan",
+			"email": "Email"
+		},
+		"security": {
+			"title": "Security",
+			"password": {
+				"title": "Password",
+				"current": "Current Password",
+				"new": "New Password",
+				"newPlaceholder": "min 12 chars",
+				"confirm": "Confirm",
+				"confirmPlaceholder": "repeat",
+				"update": "Update",
+				"lastChanged": "LAST CHANGED {date}"
+			},
+			"twofa": {
+				"title": "Two-Factor Authentication",
+				"enabled": "2FA Enabled",
+				"enabledDesc": "Account protected with two-factor authentication",
+				"disable": "Disable",
+				"methods": {
+					"authenticator": "Authenticator App",
+					"authenticatorDesc": "TOTP: Google Authenticator, Authy, or compatible",
+					"sms": "SMS / Text Message",
+					"smsDesc": "6-digit code to registered phone number"
+				},
+				"status": {
+					"active": "Active",
+					"notSet": "Not Set"
+				}
+			}
+		},
+		"notifications": {
+			"title": "Notifications",
+			"channels": {
+				"title": "Channels",
+				"inApp": "In-App Alerts",
+				"inAppDesc": "Tray notifications inside the platform",
+				"email": "Email"
+			},
+			"channel": {
+				"inApp": "In-App",
+				"email": "Email"
+			},
+			"watchlist": {
+				"title": "Watchlist & Price",
+				"priceThreshold": "Price Threshold Alerts",
+				"priceThresholdDesc": "Symbol crosses user-defined price level"
+			},
+			"reports": {
+				"title": "Reports",
+				"dailyDigest": "Daily Digest",
+				"dailyDigestDesc": "Fundamental & price delta report at scheduled time",
+				"screenerMatches": "Screener Matches",
+				"screenerMatchesDesc": "New symbols matching saved screener criteria"
+			},
+			"congress": {
+				"title": "Congress & Fundamental",
+				"filings": "Congress Trade Filings",
+				"filingsDesc": "New disclosures filed for tracked symbols"
+			},
+			"schedule": {
+				"title": "Digest Schedule",
+				"frequency": "Frequency",
+				"frequencyOptions": {
+					"daily": "Daily",
+					"weeklyMon": "Weekly (Mon)",
+					"disabled": "Disabled"
+				},
+				"deliveryTime": "Delivery Time"
+			}
+		},
+		"display": {
+			"title": "Display"
+		},
+		"appearance": {
+			"title": "Appearance",
+			"theme": "Theme",
+			"density": "Density",
+			"densityOptions": {
+				"compact": "Compact",
+				"standard": "Default",
+				"relaxed": "Relaxed"
+			},
+			"fontSize": "Font Size"
+		},
+		"formatting": {
+			"title": "Data Formatting",
+			"currency": "Currency",
+			"numberFormat": "Number Format",
+			"dateFormat": "Date Format"
+		},
+		"fundamental": {
+			"title": "Fundamental Analysis",
+			"defaultView": "Default View",
+			"viewOptions": {
+				"financials": "Financials",
+				"intrinsicValue": "Intrinsic Value",
+				"stockProfile": "Stock Profile"
+			}
+		},
+		"account": {
+			"title": "Account Actions",
+			"export": {
+				"title": "Export All Data",
+				"desc": "Download complete archive of watchlists, portfolios, screeners, and settings as JSON.",
+				"button": "Export →"
+			},
+			"reset": {
+				"title": "Reset All Settings",
+				"desc": "Restore to factory defaults. Watchlists and portfolios unaffected.",
+				"button": "Reset"
+			},
+			"delete": {
+				"title": "Delete Account",
+				"desc": "Permanently delete account and all associated data. Irreversible. Subscription not refunded.",
+				"button": "Delete Account"
+			}
+		},
+		"saveBar": {
+			"unsaved": "Unsaved",
+			"changes": "changes",
+			"discard": "Discard",
+			"save": "Save Changes"
+		},
+		"toast": {
+			"saved": "Settings saved",
+			"passwordUpdated": "Password updated",
+			"exportStarted": "Export started",
+			"reset": "Settings reset",
+			"deleteRequested": "Account deletion requested"
+		}
+	}
+}

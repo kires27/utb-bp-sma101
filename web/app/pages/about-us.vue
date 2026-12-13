@@ -1,25 +1,27 @@
 <script setup>
+const { t } = useI18n()
+
 useHead({
-	title: 'MEIC — About Us'
+	title: () => t("page.about"),
 })
 
 definePageMeta({
 	options: {
-		footerFullSize: true
-	}
+		footerFullSize: true,
+	},
 })
 
 const pillars = [
-	{ num: '01', title: 'Financial Analysis', description: 'Evaluation of company fundamentals using a structured set of financial metrics. Each metric is compared to the industry median to provide a clear view of relative performance.' },
-	{ num: '02', title: 'Intrinsic Value', description: 'A discounted cash flow model estimating the long-term value of the business based on historical cash flow growth and conservative assumptions.' },
-	{ num: '03', title: 'Company Profile', description: 'A concise qualitative overview providing context about the company\'s business, leadership, and competitive environment.' },
-	{ num: '04', title: 'Watchlist', description: 'Watchlist provides an ultimate overview by combining financial data, intrinsic value estimates, and smart filters to help investors monitor companies and spot opportunities at a glance.' }
+	{ num: "01", key: "legal.about.framework.pillar1" },
+	{ num: "02", key: "legal.about.framework.pillar2" },
+	{ num: "03", key: "legal.about.framework.pillar3" },
+	{ num: "04", key: "legal.about.framework.pillar4" },
 ]
 
 const statItems = [
-	{ num: '', title: 'Simple', description: 'Clean interface, no clutter. Everything you need, nothing you don\'t.' },
-	{ num: '', title: 'Affordable', description: 'Starting at just €3/month. Professional tools shouldn\'t cost a fortune.' },
-	{ num: '', title: 'Effective', description: 'Focus on what matters. Fundamental data, smart alerts, real results.' }
+	{ num: "", key: "legal.about.stat1" },
+	{ num: "", key: "legal.about.stat2" },
+	{ num: "", key: "legal.about.stat3" },
 ]
 </script>
 
@@ -28,102 +30,109 @@ const statItems = [
 		<Section id="about" width="lg", top-margin="md">
 			<Grid :cols="2" gap="lg" :bordered="false">
 				<div class="about-text">
-					<SectionHeader label="// About">
-						Built by investors, <strong>for investors</strong>
+					<SectionHeader :label="t('legal.about.label')">
+						<i18n-t
+							keypath="legal.about.title"
+							tag="span">
+							<template #b1>
+								<strong>{{ t("legal.about.titleStrong") }}</strong>
+							</template>
+						</i18n-t>
 					</SectionHeader>
 
 					<Text variant="body">
-						We're a small team of passionate investors who grew tired of the complexity and confusion
-						in the investing world.
-						<strong>Scattered data, expensive tools, and overwhelming information</strong>
-						made it difficult to make confident decisions.
+						<i18n-t
+							keypath="legal.about.intro.p1"
+							tag="span">
+							<template #b1>
+								<strong>{{ t("legal.about.intro.p1Strong") }}</strong>
+							</template>
+						</i18n-t>
 					</Text>
 
 					<Text variant="body">
-						So we built MEIC for ourselves — a simple, powerful tool that cuts through the noise
-						and focuses on what really matters: <strong>fundamental analysis</strong> and
-						<strong>smart watchlists</strong>. No overwhelming dashboards, no hidden fees.
+						<i18n-t
+							keypath="legal.about.intro.p2"
+							tag="span">
+							<template #b1>
+								<strong>{{ t("legal.about.intro.p2Strong1") }}</strong>
+							</template>
+							<template #b2>
+								<strong>{{ t("legal.about.intro.p2Strong2") }}</strong>
+							</template>
+						</i18n-t>
 					</Text>
 
 					<Text variant="body">
-						After seeing real results, we made MEIC publicly available — to help everyone
-						invest without the headaches.
+						{{ t("legal.about.intro.p3") }}
 					</Text>
 
-					<PullQuote author="The MEIC Team">
-						"We built the tool we wished existed. Now it's here for you too."
+					<PullQuote :author="t('legal.about.quoteAuthor')">
+						{{ t("legal.about.quote") }}
 					</PullQuote>
 				</div>
 				<Grid :cols="1" gap="sm" alignContent="start">
-					<CardBasic v-for="stat in statItems" v-bind="stat" />
+					<CardBasic
+						v-for="stat in statItems"
+						:key="stat.key"
+						:num="stat.num"
+						:title="t(`${stat.key}.title`)"
+						:description="t(`${stat.key}.desc`)" />
 				</Grid>
 			</Grid>
 		</Section>
 
 		<Section id="mission" width="lg">
-			<SectionHeader label="// Mission">
-				Clarity, Structure, and Insight
+			<SectionHeader :label="t('legal.about.mission.label')">
+				{{ t("legal.about.mission.title") }}
 			</SectionHeader>
 
 			<Text variant="body">
-				Our mission is to make fundamental company analysis clear, structured, and understandable. The
-				platform
-				is designed around the principles of clarity, simplicity, and grounded positivism — focusing on
-				observable financial data and transparent analytical methods. The goal is to help investors evaluate
-				companies through consistent financial metrics and structured analysis rather than subjective
-				interpretation.
+				{{ t("legal.about.mission.body") }}
 			</Text>
 
-			<PullQuote author="The MEIC Team">
-				"Focus on observable financial data, not subjective interpretation."
+			<PullQuote :author="t('legal.about.quoteAuthor')">
+				{{ t("legal.about.mission.quote") }}
 			</PullQuote>
 		</Section>
 
 		<Section id="framework" width="lg">
-			<SectionHeader label="// Analysis Framework">
-				Four Pillars of Company Evaluation
+			<SectionHeader :label="t('legal.about.framework.label')">
+				{{ t("legal.about.framework.title") }}
 			</SectionHeader>
 
 			<Grid :cols="1">
-				<CardBasic v-for="entry in pillars" v-bind="entry" />
+				<CardBasic
+					v-for="entry in pillars"
+					:key="entry.key"
+					:num="entry.num"
+					:title="t(`${entry.key}.title`)"
+					:description="t(`${entry.key}.desc`)" />
 			</Grid>
 		</Section>
 
 		<Section id="methodology" width="lg">
-			<SectionHeader label="// Methodology">
-				How We Analyze Companies
+			<SectionHeader
+				:label="t('legal.about.methodology.label')">
+				{{ t("legal.about.methodology.title") }}
 			</SectionHeader>
 
 			<Text variant="body">
-				The analytical model is based on several core principles. Financial metrics are evaluated relative
-				to
-				industry averages in order to provide meaningful comparisons between companies operating in similar
-				environments. A composite financial score is derived from normalized metrics and weighted according
-				to
-				their relevance to long-term financial performance. This score summarizes the overall financial
-				position
-				of the company while preserving transparency through the individual underlying metrics.
+				{{ t("legal.about.methodology.body1") }}
 			</Text>
 			<br />
 			<Text variant="body">
-				Intrinsic value estimates are calculated using discounted future cash flows and conservative growth
-				assumptions, allowing the model to focus on long-term business performance rather than short-term
-				market
-				fluctuations.
+				{{ t("legal.about.methodology.body2") }}
 			</Text>
 		</Section>
 
 		<Section id="note" width="lg" bottom-margin="md">
-			<SectionHeader label="// Important Note">
-				Informational Purposes Only
+			<SectionHeader :label="t('legal.about.note.label')">
+				{{ t("legal.about.note.title") }}
 			</SectionHeader>
 
 			<Text variant="body">
-				This platform provides structured financial analysis and valuation models for informational
-				purposes. It
-				does not constitute investment advice. Investment decisions should always be made based on
-				independent
-				research and individual judgment.
+				{{ t("legal.about.note.body") }}
 			</Text>
 		</Section>
 	</Container>

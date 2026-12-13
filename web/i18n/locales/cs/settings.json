@@ -1,0 +1,143 @@
+{
+	"settings": {
+		"header": {
+			"label": "// Účet",
+			"title": "Nastavení"
+		},
+		"profile": {
+			"title": "Profil",
+			"renewal": "Obnova {date}",
+			"managePlan": "Spravovat tarif",
+			"email": "E-mail"
+		},
+		"security": {
+			"title": "Zabezpečení",
+			"password": {
+				"title": "Heslo",
+				"current": "Současné heslo",
+				"new": "Nové heslo",
+				"newPlaceholder": "min. 12 znaků",
+				"confirm": "Potvrzení",
+				"confirmPlaceholder": "zopakujte",
+				"update": "Aktualizovat",
+				"lastChanged": "NAPOSLEDY ZMĚNĚNO {date}"
+			},
+			"twofa": {
+				"title": "Dvoufázové ověření",
+				"enabled": "2FA zapnuto",
+				"enabledDesc": "Účet je chráněn dvoufázovým ověřením",
+				"disable": "Vypnout",
+				"methods": {
+					"authenticator": "Ověřovací aplikace",
+					"authenticatorDesc": "TOTP: Google Authenticator, Authy nebo kompatibilní aplikace",
+					"sms": "SMS zpráva",
+					"smsDesc": "Šestimístný kód na registrované telefonní číslo"
+				},
+				"status": {
+					"active": "Aktivní",
+					"notSet": "Nenastaveno"
+				}
+			}
+		},
+		"notifications": {
+			"title": "Oznámení",
+			"channels": {
+				"title": "Kanály",
+				"inApp": "Upozornění v aplikaci",
+				"inAppDesc": "Oznámení v liště uvnitř platformy",
+				"email": "E-mail"
+			},
+			"channel": {
+				"inApp": "V aplikaci",
+				"email": "E-mail"
+			},
+			"watchlist": {
+				"title": "Watchlist a ceny",
+				"priceThreshold": "Upozornění na cenovou hranici",
+				"priceThresholdDesc": "Symbol překročí vámi zadanou cenovou hladinu"
+			},
+			"reports": {
+				"title": "Reporty",
+				"dailyDigest": "Denní přehled",
+				"dailyDigestDesc": "Report fundamentálních a cenových změn v naplánovaném čase",
+				"screenerMatches": "Shody screeneru",
+				"screenerMatchesDesc": "Nové symboly odpovídající uloženým kritériím screeneru"
+			},
+			"congress": {
+				"title": "Kongres a fundamenty",
+				"filings": "Kongresová obchodní hlášení",
+				"filingsDesc": "Nová hlášení podaná pro sledované symboly"
+			},
+			"schedule": {
+				"title": "Plán přehledů",
+				"frequency": "Frekvence",
+				"frequencyOptions": {
+					"daily": "Denně",
+					"weeklyMon": "Týdně (Po)",
+					"disabled": "Vypnuto"
+				},
+				"deliveryTime": "Čas doručení"
+			}
+		},
+		"display": {
+			"title": "Zobrazení"
+		},
+		"appearance": {
+			"title": "Vzhled",
+			"theme": "Motiv",
+			"density": "Hustota",
+			"densityOptions": {
+				"compact": "Kompaktní",
+				"standard": "Výchozí",
+				"relaxed": "Prostorná"
+			},
+			"fontSize": "Velikost písma"
+		},
+		"formatting": {
+			"title": "Formát dat",
+			"currency": "Měna",
+			"numberFormat": "Formát čísel",
+			"dateFormat": "Formát data"
+		},
+		"fundamental": {
+			"title": "Fundamentální analýza",
+			"defaultView": "Výchozí zobrazení",
+			"viewOptions": {
+				"financials": "Finanční ukazatele",
+				"intrinsicValue": "Vnitřní hodnota",
+				"stockProfile": "Profil společnosti"
+			}
+		},
+		"account": {
+			"title": "Akce účtu",
+			"export": {
+				"title": "Exportovat všechna data",
+				"desc": "Stáhněte si kompletní archiv watchlistů, portfolií, screenerů a nastavení ve formátu JSON.",
+				"button": "Exportovat →"
+			},
+			"reset": {
+				"title": "Obnovit výchozí nastavení",
+				"desc": "Obnoví tovární nastavení. Watchlisty a portfolia zůstanou nedotčeny.",
+				"button": "Obnovit"
+			},
+			"delete": {
+				"title": "Smazat účet",
+				"desc": "Trvale smaže účet a všechna související data. Nevratné. Předplatné se nevrací.",
+				"button": "Smazat účet"
+			}
+		},
+		"saveBar": {
+			"unsaved": "Neuložené",
+			"changes": "změny",
+			"discard": "Zahodit",
+			"save": "Uložit změny"
+		},
+		"toast": {
+			"saved": "Nastavení uloženo",
+			"passwordUpdated": "Heslo aktualizováno",
+			"exportStarted": "Export zahájen",
+			"reset": "Nastavení obnoveno",
+			"deleteRequested": "Byla odeslána žádost o smazání účtu"
+		}
+	}
+}

@@ -2,10 +2,12 @@
 import logo from "~/assets/brand/logo.png";
 import { URI } from "#shared/constants/routes";
 import { floatCards } from "~/features/homepage/constants/homepage";
+
+const { t } = useI18n();
 </script>
 
 <template>
-	<section class="hero" aria-label="Hero">
+	<section class="hero" :aria-label="t('home.hero.label')">
 		<div class="hero-bg" aria-hidden="true">
 			<div class="nebula nebula--1" />
 			<div class="nebula nebula--2" />
@@ -38,20 +40,18 @@ import { floatCards } from "~/features/homepage/constants/homepage";
 
 			
 			<Text variant="hero" weight="light">
-				<span class="hero-title-line">See through</span>
-				<span class="hero-title-line hero-title-em">the noise.</span>
+				<span class="hero-title-line">{{ t("home.hero.titleLine1") }}</span>
+				<span class="hero-title-line hero-title-em">{{ t("home.hero.titleLine2") }}</span>
 			</Text>
 
 			<Text variant="body" tone="muted" class="hero-desc">
-				Fundamental analysis, reimagined. Automated ratios, peer
-				benchmarking, and intelligent watchlists — everything you need
-				to invest with clarity.
+				{{ t("home.hero.description") }}
 			</Text>
 
 		</div>
 
 		<div class="hero-scroll" aria-hidden="true">
-			<span class="scroll-label">Scroll</span>
+			<span class="scroll-label">{{ t("home.hero.scroll") }}</span>
 			<span class="scroll-line" />
 		</div>
 	</section>

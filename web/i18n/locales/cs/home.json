@@ -1,0 +1,87 @@
+{
+	"home": {
+		"hero": {
+			"label": "Úvodní sekce",
+			"titleLine1": "Vidět skrz",
+			"titleLine2": "šum.",
+			"description": "Fundamentální analýza v novém podání. Automatické ukazatele, srovnání s konkurencí a chytré watchlisty. Vše, co potřebujete pro jasné investování.",
+			"scroll": "Posunout dolů"
+		},
+		"features": {
+			"label": "// Funkce",
+			"title": "Vše, co potřebujete k",
+			"titleStrong": "chytrému investování",
+			"financialAnalysis": {
+				"title": "Finanční analýza",
+				"description": "Porovnejte ocenění, ziskovost a růstové ukazatele u tisíců společností."
+			},
+			"intrinsicValue": {
+				"title": "Vnitřní hodnota",
+				"description": "Odhadněte férovou hodnotu pomocí DCF analýzy a zjistěte, kolik akcie skutečně stojí."
+			},
+			"companyProfile": {
+				"description": "Sledujte aktuální ceny akcií, tržní kapitalizaci a fundamenty společnosti na jednom místě."
+			},
+			"smartWatchlist": {
+				"title": "Chytrý watchlist",
+				"description": "Vytvářejte a spravujte watchlisty s chytrým řazením, filtrováním a upozorněními v reálném čase."
+			}
+		},
+		"pricing": {
+			"label": "// Ceník",
+			"title": "Vyberte si svůj",
+			"titleStrong": "plán",
+			"mostPopular": "Nejoblíbenější",
+			"perMonth": "/měsíc",
+			"plans": {
+				"free": {
+					"name": "Zdarma",
+					"description": "Ideální pro začátek",
+					"cta": "Začít zdarma"
+				},
+				"starter": {
+					"name": "Starter",
+					"description": "Vhodné pro individuální investory",
+					"cta": "Začít"
+				},
+				"pro": {
+					"name": "Pro",
+					"description": "Nejlepší pro aktivní obchodníky",
+					"cta": "Přejít na Pro"
+				},
+				"premium": {
+					"name": "Premium",
+					"description": "Pro seriózní investory",
+					"cta": "Získat Premium"
+				}
+			}
+		},
+		"footer": {
+			"tagline": "Usnadněte si investování pomocí nástrojů fundamentální analýzy a chytrých watchlistů. Sledujte, analyzujte a rozvíjejte své portfolio.",
+			"columns": {
+				"product": "Produkt",
+				"resources": "Zdroje",
+				"company": "Společnost"
+			},
+			"links": {
+				"listOfSymbols": "Seznam symbolů",
+				"features": "Funkce",
+				"pricing": "Ceník",
+				"roadmap": "Plán rozvoje",
+				"helpCenter": "Nápověda",
+				"tutorials": "Návody",
+				"marketData": "Tržní data",
+				"apiDocs": "API dokumentace",
+				"about": "O nás",
+				"blog": "Blog",
+				"contact": "Kontakt",
+				"support": "Podpora"
+			},
+			"copyright": "© {year} SMA101. Všechna práva vyhrazena."
+		},
+		"search": {
+			"placeholder": "Hledat akcie...",
+			"nothingFound": "nic nenalezeno."
+		}
+	}
+}

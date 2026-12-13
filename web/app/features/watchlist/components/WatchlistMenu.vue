@@ -1,6 +1,8 @@
 <script setup>
 import { ref } from "vue"
 
+const { t } = useI18n()
+
 const emit = defineEmits(["create", "rename", "remove"])
 
 const showMenu = ref(false)
@@ -36,8 +38,8 @@ function cancelHold() {
 			<Icon name="mage:dots" size="22" />
 		</button>
 		<DropdownMenu align="end" :open="showMenu">
-			<button class="menu-item" @click="emit('create')">Create Watchlist</button>
-			<button class="menu-item" @click="emit('rename')">Rename Watchlist</button>
+			<button class="menu-item" @click="emit('create')">{{ t("watchlist.menu.create") }}</button>
+			<button class="menu-item" @click="emit('rename')">{{ t("watchlist.menu.rename") }}</button>
 			<button
 				class="danger-btn"
 				:class="{ holding: isHolding }"
@@ -49,7 +51,7 @@ function cancelHold() {
 				@click.prevent
 			>
 				<span class="danger-btn__fill" :style="{ '--hold-duration': `${HOLD_DURATION}ms` }" />
-				<span class="danger-btn__label">Delete Watchlist</span>
+				<span class="danger-btn__label">{{ t("watchlist.menu.delete") }}</span>
 			</button>
 		</DropdownMenu>
 	</div>

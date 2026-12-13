@@ -1,0 +1,45 @@
+{
+	"common": {
+		"loading": "Načítání...",
+		"error": "Něco se pokazilo",
+		"close": "Zavřít",
+		"cancel": "Zrušit",
+		"save": "Uložit"
+	},
+	"nav": {
+		"investing": "investování",
+		"trading": "obchodování",
+		"watchlists": "watchlisty",
+		"symbols": "symboly"
+	},
+	"header": {
+		"menu": "Menu",
+		"language": "Jazyk",
+		"notifications": "Oznámení",
+		"settings": "Nastavení"
+	},
+	"auth": {
+		"signIn": "Přihlásit se",
+		"signUp": "Registrovat se",
+		"logout": "Odhlásit se"
+	},
+	"toast": {
+		"localeSaveFailed": "Jazyk se nepodařilo uložit",
+		"symbolUnavailable": "Symbol {symbol} není dostupný"
+	},
+	"page": {
+		"home": "Domů",
+		"about": "O nás",
+		"privacy": "Zásady ochrany osobních údajů",
+		"terms": "Podmínky užívání",
+		"disclaimer": "Právní upozornění",
+		"watchlist": "Watchlist",
+		"globalIndex": "Globální index",
+		"availableStocks": "Dostupné akcie",
+		"fa": "Fundamentální analýza",
+		"financials": "Finanční ukazatele",
+		"intrinsicValue": "Vnitřní hodnota",
+		"stockProfile": "Profil společnosti",
+		"settings": "Nastavení"
+	}
+}

@@ -22,8 +22,24 @@ const cacheKey = computed(() =>
 	`fa-iv-${symbol.value}-${inputs.growthDiscount}-${inputs.cashFlowDiscount}-${inputs.safetyMargin}-${inputs.projectionHorizon}`,
 )
 
+const { t, locale } = useI18n()
+
+// validator lives in #shared (server-safe, English strings) — map its
+// messages to fa.validation keys, unknown text falls through untouched
+const VALIDATION_MESSAGE_KEYS = {
+	"Symbol + not allowed": "fa.validation.plusNotAllowed",
+	"Must be a number": "fa.validation.mustBeNumber",
+	"Must be between 0 and 100": "fa.validation.range0to100",
+	"Must be an integer between 3 and 10": "fa.validation.horizonRange",
+}
+
+function validationMessage(message) {
+	const key = VALIDATION_MESSAGE_KEYS[message]
+	return key ? t(key) : message
+}
+
 useHead(() => ({
-	title: `${symbol.value} - Intrinsic Value`,
+	title: `${symbol.value} - ${t("page.intrinsicValue")}`,
 }))
 
 const analysis = shallowRef(null)
@@ -45,7 +61,7 @@ async function fetchAnalysis() {
 	if (!enoughHistory.value) return
 	const validation = validateIntrinsicValueInputs({ ...inputs })
 	if (!validation.valid) {
-		showToast(Object.values(validation.errors)[0], { theme: "error" })
+		showToast(validationMessage(Object.values(validation.errors)[0]), { theme: "error" });
 		return
 	}
 
@@ -148,12 +164,23 @@ async function fetchMarketCap() {
 onMounted(fetchMarketCap)
 watch(symbol, fetchMarketCap)
 
+function formatPrice(v) {
+	if (v == null) return "—"
+	return new Intl.NumberFormat(locale.value, {
+		style: "currency",
+		currency: "USD",
+		maximumFractionDigits: 2,
+	}).format(Number(v))
+}
+
 function formatMarketCap(v) {
 	if (v == null) return "—"
-	return "$" + Number(v).toLocaleString("en-US", {
+	return new Intl.NumberFormat(locale.value, {
+		style: "currency",
+		currency: "USD",
 		notation: "compact",
 		maximumFractionDigits: 2,
-	})
+	}).format(Number(v))
 }
 
 
@@ -162,83 +189,81 @@ function formatMarketCap(v) {
 <template>
 	<div class="content-split">
 		<div class="panel-header">
-			<Text variant="label">Analysis Insight</Text>
+			<Text variant="label">{{ t("fa.iv.insight") }}</Text>
 		</div>
 
 		<div class="panel-header">
 			<Text variant="body">
-				Cash flow growth for last {{ analysis?.agr_years || "N" }} years
-				has maintained a CAGR of
+				{{ t("fa.iv.growthLead", { years: analysis?.agr_years || "N" }) }}
 				<strong style="color: var(--teal);">
 					{{ analysis?.annual_growth_rate?.[1] }}%
 				</strong>
-				This volatility is accounted for in the
-				risk-adjusted terminal multiple.
-
+				{{ t("fa.iv.growthTail") }}
 			</Text>
 		</div>
 
 		<div class="panel-header">
-			<Text variant="label">Assumptions</Text>
+			<Text variant="label">{{ t("fa.iv.assumptions") }}</Text>
 		</div>
 
 		<div class="input-group">
-			<Text variant="label">Projection Horizon (YEARS)</Text>
+			<Text variant="label">{{ t("fa.iv.projectionHorizon") }}</Text>
 			<Input v-model.number="inputs.projectionHorizon" type="number" min="3" :max="maxYears" step="1" :disabled="!enoughHistory" @keydown="blockPlus" @paste="blockPlusPaste" />
-			<Text variant="label">Growth Discount Rate (%)</Text>
+			<Text variant="label">{{ t("fa.iv.growthDiscount") }}</Text>
 			<Input v-model.number="inputs.growthDiscount" type="number" min="0" max="100" step="0.5" @keydown="blockPlus" @paste="blockPlusPaste" />
-			<Text variant="label">Cash Flow Discount Rate (%)</Text>
+			<Text variant="label">{{ t("fa.iv.cashFlowDiscount") }}</Text>
 			<Input v-model.number="inputs.cashFlowDiscount" type="number" min="0" max="100" step="0.5" @keydown="blockPlus" @paste="blockPlusPaste" />
-			<Text variant="label">Margin of Safety (%)</Text>
+			<Text variant="label">{{ t("fa.iv.marginOfSafety") }}</Text>
 			<Input v-model.number="inputs.safetyMargin" type="number" min="0" max="100" step="1" @keydown="blockPlus" @paste="blockPlusPaste" />
 		</div>
 
 		<div class="result-row">
-			<Text variant="body">Intrinsic Value: </Text>
+			<Text variant="body">{{ t("fa.iv.intrinsicValue") }}: </Text>
 			<Text variant="h3" v-if="analysis && !pending">
-				${{ analysis.intrinsic_value[1] }}
+				{{ formatPrice(analysis.intrinsic_value[1]) }}
 			</Text>
 			<Text variant="h3" v-else-if="pending">...</Text>
 			<Text variant="h3" v-else-if="error" style="color: var(--rose)">
-				{{ error.data?.message || error.message || "Error fetching data" }}
+				{{ error.data?.message || error.message || t("fa.iv.errorFetching") }}
 			</Text>
 		</div>
 
 		<div class="result-row">
-			<Text variant="body">Market Cap:</Text>
+			<Text variant="body">{{ t("fa.iv.marketCap") }}:</Text>
 			<Text variant="h3" v-if="marketCap != null">
 				{{ formatMarketCap(marketCap) }}
 			</Text>
 			<Text variant="h3" v-else-if="pending">...</Text>
 			<Text variant="h3" v-else-if="error" style="color: var(--rose)">
-				{{ error.data?.message || error.message || "Error fetching data" }}
+				{{ error.data?.message || error.message || t("fa.iv.errorFetching") }}
 			</Text>
 			<Text variant="h3" v-else>—</Text>
 		</div>
 
 		<div class="result-grid">
 			<Text variant="body" style="color: var(--teal)">
-				Intrinsic Value Per Share:
+				{{ t("fa.iv.perShare") }}:
 			</Text>
 
-			<Tag :theme="upsidePos ? 'info' : 'error'" :label="analysis?.iv_upside[1] + ' upside'" border />
+			<Tag :theme="upsidePos ? 'info' : 'error'"
+				:label="t('fa.iv.upside', { value: analysis?.iv_upside[1] })" border />
 
 			<Text Text variant="h3" :style="{ color: upsidePos ? 'var(--teal)' : 'var(--rose)' }"
 				v-if="analysis && !pending">
-				${{ analysis.intrinsic_value_per_share[1] }}
+				{{ formatPrice(analysis.intrinsic_value_per_share[1]) }}
 			</Text>
 			<Text variant="h3" v-else-if="pending">...</Text>
 			<Text variant="h3" v-else-if="error" style="color: var(--rose)">
-				{{ error.data?.message || error.message || "Error fetching data" }}
+				{{ error.data?.message || error.message || t("fa.iv.errorFetching") }}
 			</Text>
 		</div>
 
 		<div class="panel-header">
-			<Text variant="label">Projected Free Cash Flow</Text>
+			<Text variant="label">{{ t("fa.iv.projectedFcf") }}</Text>
 		</div>
 
 		<div>
-			<img :src="ivGraph" alt="iv" class="chart-img" style="height: 100%;">
+			<img :src="ivGraph" :alt="t('fa.iv.chartAlt')" class="chart-img" style="height: 100%;">
 		</div>
 	</div>
 </template>

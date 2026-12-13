@@ -1,11 +1,15 @@
 <script setup>
 import { Icon } from '@iconify/vue'
 import { useLocalStorage } from "@vueuse/core"
-import { API, URI } from '#shared/constants/routes'
+import { API } from '#shared/constants/routes'
+import { useLocalizedUri } from "~/utils/localizedUri"
 import { SEARCHBAR_HISTORY_KEY, MAX_SEARCHBAR_HISTORY } from '#shared/constants/variables'
 import { redirectWithToast } from "~/utils/toast"
 import { formatUpdatedAt, getMarketStatus, formatEventTime, formatEventWeekday, isEventToday } from "~/utils/marketStatus"
 import MenuSlider from '~/features/watchlist/components/MenuSlider.vue'
+
+const uri = useLocalizedUri()
+const { t, locale } = useI18n()
 
 const route = useRoute()
 const symbol = computed(() =>
@@ -35,8 +39,8 @@ function redirectMissingSymbol() {
 	if (redirected) return
 	redirected = true
 	return redirectWithToast(
-		URI.tool.fa,
-		`Symbol ${symbol.value} is not available`,
+		uri.tool.fa,
+		t("toast.symbolUnavailable", { symbol: symbol.value }),
 		{ theme: "error" },
 	)
 }
@@ -84,7 +88,7 @@ function tickAge() {
 		ageLabel.value = ""
 		return
 	}
-	ageLabel.value = formatUpdatedAt(updatedAt.value)
+	ageLabel.value = formatUpdatedAt(updatedAt.value, locale.value, t("fa.shell.updated"))
 }
 
 const marketStatus = computed(() => {
@@ -93,13 +97,16 @@ const marketStatus = computed(() => {
 	if (!info) return null
 	const status = getMarketStatus(info, new Date())
 	if (!status?.nextEvent) return null
-	const time = formatEventTime(status.nextEvent.utcMs)
+	const time = formatEventTime(status.nextEvent.utcMs, locale.value)
 	const day = isEventToday(status.nextEvent.utcMs)
 		? ""
-		: ` ${formatEventWeekday(status.nextEvent.utcMs)}`
+		: ` ${formatEventWeekday(status.nextEvent.utcMs, locale.value)}`
+	const marketState = status.isOpen
+		? t("fa.shell.marketOpen")
+		: t("fa.shell.marketClosed")
 	return {
 		isOpen: status.isOpen,
-		text: `Market ${status.isOpen ? "open" : "closed"} · ${status.nextEvent.type} ${day}${time}`.trim(),
+		text: `${marketState} · ${status.nextEvent.type} ${day}${time}`.trim(),
 	}
 })
 
@@ -179,7 +186,7 @@ function onSelect(newSymbol) {
 	pushHistory(newSymbol)
 	const segments = route.path.split('/').filter(Boolean)
 	const currentTab = segments[segments.length - 1] || 'financials'
-	navigateTo(`${URI.tool.fa}/${newSymbol}/${currentTab}`)
+	navigateTo(`${uri.tool.fa}/${newSymbol}/${currentTab}`)
 }
 
 function pushHistory(symbol) {
@@ -214,41 +221,41 @@ function pushHistory(symbol) {
 						({{ stockData.change }})
 					</Text>
 					<Text v-if="isHydrated" variant="label" :tone="isStale ? 'red' : 'muted'">
-						<template v-if="isStale">⚠ stale</template>
+						<template v-if="isStale">⚠ {{ t("fa.shell.staleData") }}</template>
 						<template v-else-if="ageLabel">{{ ageLabel }}</template>
 					</Text>
 					<Text v-if="marketStatus" class="market-status" variant="label" :tone="marketStatus.isOpen ? 'green' : 'muted'">
 						{{ marketStatus.text }}
 					</Text>
 				</div>
-				<Button variant="primary" size="sm" alt="add to watchlist" @click="openWatchlistMenu">
+				<Button variant="primary" size="sm" :alt="t('fa.shell.addToWatchlist')" @click="openWatchlistMenu">
 					<Icon icon="material-symbols:playlist-add" width="22" height="22" />
 				</Button>
 			</div>
 
 			<div class="tab-bar">
-				<NuxtLink :to="URI.tool.fa_financials(symbol)" active-class="tab-active">
+				<NuxtLink :to="uri.tool.fa_financials(symbol)" active-class="tab-active">
 					<Button :border="false">
 
 						<Text variant="body" weight="bold" link>
-							Financials
+							{{ t("page.financials") }}
 						</Text>
 					</Button>
 
 				</NuxtLink>
-				<NuxtLink :to="URI.tool.fa_iv(symbol)" active-class="tab-active">
+				<NuxtLink :to="uri.tool.fa_iv(symbol)" active-class="tab-active">
 					<Button :border="false">
 
 						<Text variant="body" weight="bold" link>
-							Intrinsic Value
+							{{ t("page.intrinsicValue") }}
 						</Text>
 					</Button>
 
 				</NuxtLink>
-				<NuxtLink :to="URI.tool.fa_stock_profile(symbol)" active-class="tab-active">
+				<NuxtLink :to="uri.tool.fa_stock_profile(symbol)" active-class="tab-active">
 					<Button :border="false">
 						<Text variant="body" weight="bold" link>
-							Profile
+							{{ t("fa.tabs.profile") }}
 						</Text>
 					</Button>
 				</NuxtLink>

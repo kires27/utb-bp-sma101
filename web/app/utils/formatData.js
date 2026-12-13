@@ -69,17 +69,27 @@ export function capitalizeFirstLetter(word) {
 }
 
 /**
- * Format a number as currency string.
+ * Format a number as currency string (locale-aware).
  * @param {number|null} value
  * @param {string} currency - ISO code e.g. "USD", "EUR"
  * @param {number} decimals
+ * @param {string} locale - BCP47 tag, e.g. "en-US", "cs-CZ"
  * @returns {string|null}
  */
-export function formatCurrency(value, currency = "USD", decimals = 2) {
+export function formatCurrency(value, currency = "USD", decimals = 2, locale = "en-US") {
 	if (value == null || isNaN(value)) return null;
-	const symbolMap = { USD: "$", EUR: "€", GBP: "£", JPY: "¥" };
-	const symbol = symbolMap[currency] ?? currency + " ";
-	return symbol + Number(value).toFixed(decimals);
+	try {
+		return new Intl.NumberFormat(locale, {
+			style: "currency",
+			currency,
+			minimumFractionDigits: decimals,
+			maximumFractionDigits: decimals,
+		}).format(Number(value));
+	} catch (e) {
+		const symbolMap = { USD: "$", EUR: "€", GBP: "£", JPY: "¥" };
+		const symbol = symbolMap[currency] ?? currency + " ";
+		return symbol + Number(value).toFixed(decimals);
+	}
 }
 
 
@@ -140,12 +150,13 @@ export function decodeData(value) {
 /**
  * takes parameter like '2025-08-15T22:00:01+00:00' and converts it to human readable text: August 16, 2025 at 12:00:01 AM
  * @param {any} isoString
+ * @param {string} locale - BCP47 tag
  * @returns {string}
  */
-export function convertToDate(isoString) {
+export function convertToDate(isoString, locale = "en-US") {
 	const date = new Date(isoString)
 
-	const prettyDate = date.toLocaleString("en-US", {
+	const prettyDate = date.toLocaleString(locale, {
 		year: "numeric",
 		month: "long",
 		day: "numeric",

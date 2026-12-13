@@ -1,0 +1,87 @@
+{
+	"home": {
+		"hero": {
+			"label": "Hero",
+			"titleLine1": "See through",
+			"titleLine2": "the noise.",
+			"description": "Fundamental analysis, reimagined. Automated ratios, peer benchmarking, and intelligent watchlists, everything you need to invest with clarity.",
+			"scroll": "Scroll"
+		},
+		"features": {
+			"label": "// Features",
+			"title": "Everything you need to",
+			"titleStrong": "invest smart",
+			"financialAnalysis": {
+				"title": "Financial Analysis",
+				"description": "Compare valuation, profitability, and growth metrics across thousands of companies."
+			},
+			"intrinsicValue": {
+				"title": "Intrinsic Value",
+				"description": "Estimate fair value with DCF analysis and see how much a stock is truly worth."
+			},
+			"companyProfile": {
+				"description": "View real-time stock prices, market cap, and company fundamentals at a glance."
+			},
+			"smartWatchlist": {
+				"title": "Smart Watchlist",
+				"description": "Build and manage watchlists with smart sorting, filtering, and real-time alerts."
+			}
+		},
+		"pricing": {
+			"label": "// Pricing",
+			"title": "Choose your",
+			"titleStrong": "plan",
+			"mostPopular": "Most Popular",
+			"perMonth": "/month",
+			"plans": {
+				"free": {
+					"name": "Free",
+					"description": "Perfect for getting started",
+					"cta": "Start Free"
+				},
+				"starter": {
+					"name": "Starter",
+					"description": "Great for individual investors",
+					"cta": "Get Started"
+				},
+				"pro": {
+					"name": "Pro",
+					"description": "Best for active traders",
+					"cta": "Go Pro"
+				},
+				"premium": {
+					"name": "Premium",
+					"description": "For serious investors",
+					"cta": "Get Premium"
+				}
+			}
+		},
+		"footer": {
+			"tagline": "Make investing easy with powerful fundamental analysis tools and smart watchlists. Track, analyze, and grow your portfolio.",
+			"columns": {
+				"product": "Product",
+				"resources": "Resources",
+				"company": "Company"
+			},
+			"links": {
+				"listOfSymbols": "List of symbols",
+				"features": "Features",
+				"pricing": "Pricing",
+				"roadmap": "Roadmap",
+				"helpCenter": "Help Center",
+				"tutorials": "Tutorials",
+				"marketData": "Market Data",
+				"apiDocs": "API Docs",
+				"about": "About",
+				"blog": "Blog",
+				"contact": "Contact",
+				"support": "Support"
+			},
+			"copyright": "© {year} SMA101. All rights reserved."
+		},
+		"search": {
+			"placeholder": "Search stocks...",
+			"nothingFound": "nothing found."
+		}
+	}
+}

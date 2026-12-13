@@ -1,0 +1,13 @@
+{
+	"stocks": {
+		"searchPlaceholder": "Search by symbol or name...",
+		"tickers": "Tickers: {count}",
+		"noResults": "No stocks matching \"{query}\"",
+		"loadMore": "Load more",
+		"columns": {
+			"icon": "Icon",
+			"symbols": "Symbols",
+			"name": "Name"
+		}
+	}
+}

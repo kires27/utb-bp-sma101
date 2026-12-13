@@ -7,6 +7,7 @@ import { snakeCaseToNormal } from "#shared/functions/formatters"
 import { roundAnyNumber } from "#shared/functions/numeric"
 import { styleMedianSignal } from "#shared/functions/formatters"
 import { API } from "#shared/constants/routes"
+import { useLabels } from "~/utils/labels"
 import graph from "~/assets/placeholders/financials-graph.png"
 
 const route = useRoute()
@@ -14,7 +15,23 @@ const symbol = computed(() =>
 	(route.params.symbol || "").toString().toUpperCase(),
 )
 
-useHead(() => ({ title: symbol.value + " - Financials" }))
+const { t } = useI18n()
+const labels = useLabels()
+
+// FA group names arrive as raw server strings ("financial stability"),
+// metric keys as snake_case column names. Both go through the label map
+// first and fall back to the generic formatter when the map has no key.
+function groupLabel(key) {
+	const label = labels.group(key)
+	return label === key ? snakeCaseToNormal(key) : label
+}
+
+function metricLabel(key) {
+	const label = labels.metric(key)
+	return label === key ? snakeCaseToNormal(key) : label
+}
+
+useHead(() => ({ title: `${symbol.value} - ${t("page.financials")}` }))
 
 const analysis = ref(null)
 const pending = ref(true)
@@ -65,20 +82,20 @@ function formatMedianComparison(val) {
 			</div> -->
 
 			<div v-if="pending" class="state-msg">
-				<Text variant="body">Loading...</Text>
+				<Text variant="body">{{ t("common.loading") }}</Text>
 			</div>
 			<div v-else-if="error" class="state-msg state-error">
-				<Text variant="body">Error: {{ error.message }}</Text>
+				<Text variant="body">{{ t("fa.financials.error", { message: error.message }) }}</Text>
 			</div>
 
 			<div v-else-if="analysis?.result" class="metrics-cols">
 				<div v-for="groupKey in analysis.groups" :key="groupKey" class="metrics-group">
-					<Text variant="label" tone="muted">{{ groupKey }}</Text>
+					<Text variant="label" tone="muted">{{ groupLabel(groupKey) }}</Text>
 					<hr>
 
 					<template v-for="(val, key) in analysis.result" :key="key">
 						<div v-if="val.group === groupKey" class="metric-row">
-							<Text variant="body-sm">{{ snakeCaseToNormal(key) }}</Text>
+							<Text variant="body-sm">{{ metricLabel(key) }}</Text>
 							<Text variant="body-sm" weight="medium"
 								:class="styleMedianSignal(val.value, val.median, val.valueAboveMedianIsGood)">
 								{{ formatMetricValue(key, val.value) }}
@@ -96,18 +113,18 @@ function formatMedianComparison(val) {
 		<div class="right-panel">
 			<div class="quality-block">
 				<div>
-					<Text variant="label" tone="muted">Financial Quality Score</Text>
+					<Text variant="label" tone="muted">{{ t("fa.financials.qualityScore") }}</Text>
 					<hr>
 				</div>
 
 				<div class="score-cards">
 					<div :class="['score-bubble', (analysis?.median_comparison ?? 0) > 0 ? 'sc--pos' : 'sc--neg']">
 						<Text variant="h2" class="sc-val">{{ analysis?.quality_score ?? "—" }}</Text>
-						<Text variant="body-sm" tone="muted">Score</Text>
+						<Text variant="body-sm" tone="muted">{{ t("fa.financials.score") }}</Text>
 					</div>
 					<div :class="['score-bubble', (analysis?.median_comparison ?? 0) > 0 ? 'sc--pos' : 'sc--neg']">
 						<Text variant="h2" class="sc-val">{{ formatMedianComparison(analysis?.median_comparison) }}</Text>
-						<Text variant="body-sm" tone="muted">Higher than average</Text>
+						<Text variant="body-sm" tone="muted">{{ t("fa.financials.higherThanAverage") }}</Text>
 					</div>
 				</div>
 
@@ -118,7 +135,7 @@ function formatMedianComparison(val) {
 
 			<!-- GRAPH -->
 			<div>
-				<img :src="graph" alt="graph">
+				<img :src="graph" :alt="t('fa.financials.chartAlt')">
 			</div>
 		</div>
 	</div>

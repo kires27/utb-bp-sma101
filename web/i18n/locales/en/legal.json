@@ -1,0 +1,203 @@
+{
+	"legal": {
+		"about": {
+			"label": "// About",
+			"title": "Built by investors, {b1}",
+			"titleStrong": "for investors",
+			"intro": {
+				"p1": "We're a small team of passionate investors who grew tired of the complexity and confusion in the investing world. {b1} made it difficult to make confident decisions.",
+				"p1Strong": "Scattered data, expensive tools, and overwhelming information",
+				"p2": "So we built MEIC for ourselves. A simple, powerful tool that cuts through the noise and focuses on what really matters: {b1} and {b2}. No overwhelming dashboards, no hidden fees.",
+				"p2Strong1": "fundamental analysis",
+				"p2Strong2": "smart watchlists",
+				"p3": "After seeing real results, we made MEIC publicly available, to help everyone invest without the headaches."
+			},
+			"quote": "\"We built the tool we wished existed. Now it's here for you too.\"",
+			"quoteAuthor": "The MEIC Team",
+			"stat1": {
+				"title": "Simple",
+				"desc": "Clean interface, no clutter. Everything you need, nothing you don't."
+			},
+			"stat2": {
+				"title": "Affordable",
+				"desc": "Starting at just €3/month. Professional tools shouldn't cost a fortune."
+			},
+			"stat3": {
+				"title": "Effective",
+				"desc": "Focus on what matters. Fundamental data, smart alerts, real results."
+			},
+			"mission": {
+				"label": "// Mission",
+				"title": "Clarity, Structure, and Insight",
+				"body": "Our mission is to make fundamental company analysis clear, structured, and understandable. The platform is designed around the principles of clarity, simplicity, and grounded positivism, focusing on observable financial data and transparent analytical methods. The goal is to help investors evaluate companies through consistent financial metrics and structured analysis rather than subjective interpretation.",
+				"quote": "\"Focus on observable financial data, not subjective interpretation.\""
+			},
+			"framework": {
+				"label": "// Analysis Framework",
+				"title": "Four Pillars of Company Evaluation",
+				"pillar1": {
+					"title": "Financial Analysis",
+					"desc": "Evaluation of company fundamentals using a structured set of financial metrics. Each metric is compared to the industry median to provide a clear view of relative performance."
+				},
+				"pillar2": {
+					"title": "Intrinsic Value",
+					"desc": "A discounted cash flow model estimating the long-term value of the business based on historical cash flow growth and conservative assumptions."
+				},
+				"pillar3": {
+					"title": "Company Profile",
+					"desc": "A concise qualitative overview providing context about the company's business, leadership, and competitive environment."
+				},
+				"pillar4": {
+					"title": "Watchlist",
+					"desc": "Watchlist provides an ultimate overview by combining financial data, intrinsic value estimates, and smart filters to help investors monitor companies and spot opportunities at a glance."
+				}
+			},
+			"methodology": {
+				"label": "// Methodology",
+				"title": "How We Analyze Companies",
+				"body1": "The analytical model is based on several core principles. Financial metrics are evaluated relative to industry averages in order to provide meaningful comparisons between companies operating in similar environments. A composite financial score is derived from normalized metrics and weighted according to their relevance to long-term financial performance. This score summarizes the overall financial position of the company while preserving transparency through the individual underlying metrics.",
+				"body2": "Intrinsic value estimates are calculated using discounted future cash flows and conservative growth assumptions, allowing the model to focus on long-term business performance rather than short-term market fluctuations."
+			},
+			"note": {
+				"label": "// Important Note",
+				"title": "Informational Purposes Only",
+				"body": "This platform provides structured financial analysis and valuation models for informational purposes. It does not constitute investment advice. Investment decisions should always be made based on independent research and individual judgment."
+			}
+		},
+		"privacy": {
+			"label": "// Privacy Policy",
+			"title": "Your data, your control",
+			"updated": "Last updated: January 2026",
+			"intro": "This Privacy Policy explains how MEIC collects, uses, and protects your personal information when you use our platform. We take your privacy seriously and are committed to being transparent about our practices.",
+			"collection": {
+				"label": "// 01",
+				"title": "Information We Collect",
+				"account": {
+					"label": "Account Information.",
+					"body": "{b1} When you create an account, we collect your email address and a password. You may also choose to provide a display name."
+				},
+				"usage": {
+					"label": "Usage Data.",
+					"body": "{b1} We collect anonymous information about how you interact with the platform, such as the pages you visit, features you use, and the stocks you search for. This helps us improve the service."
+				},
+				"cookies": {
+					"label": "Cookies.",
+					"body": "{b1} We use essential cookies to keep you logged in and maintain session state. No third-party tracking cookies are used."
+				}
+			},
+			"use": {
+				"label": "// 02",
+				"title": "How We Use Your Information",
+				"body1": "We use the information we collect to operate, maintain, and improve the platform. This includes providing you with access to features, responding to inquiries, sending service-related communications, and analyzing usage patterns to enhance the user experience.",
+				"body2": "We do not sell your personal information to third parties. We do not use your data for advertising or marketing purposes outside of the platform itself."
+			},
+			"sharing": {
+				"label": "// 03",
+				"title": "Data Sharing",
+				"body1": "We may share your information with service providers who help us operate the platform (hosting, database, email delivery). These providers are contractually bound to protect your data and use it only for the services they provide to us.",
+				"body2": "We may disclose your information if required by law or in response to a valid legal request. We will notify you if such a request is made, unless prohibited by law."
+			},
+			"security": {
+				"label": "// 04",
+				"title": "Data Security",
+				"body": "We implement industry-standard security measures to protect your data. All connections to the platform are encrypted using TLS. Passwords are hashed and never stored in plain text. Access to production data is restricted to authorized personnel only."
+			},
+			"rights": {
+				"label": "// 05",
+				"title": "Your Rights",
+				"body1": "Depending on your jurisdiction, you may have the right to access, correct, or delete your personal information. You may also request a copy of the data we hold about you. To exercise these rights, contact us at the email address below.",
+				"body2": "You can delete your account at any time through your settings page. Upon deletion, your personal information is permanently removed from our systems within 30 days."
+			},
+			"contact": {
+				"label": "// 06",
+				"title": "Contact",
+				"body": "If you have questions about this Privacy Policy or how your data is handled, please contact us at {email}."
+			}
+		},
+		"terms": {
+			"label": "// Terms of Service",
+			"title": "Using MEIC responsibly",
+			"updated": "Last updated: January 2026",
+			"intro": "These Terms of Service govern your use of the MEIC platform. By accessing or using MEIC, you agree to these terms. If you do not agree, please do not use the service.",
+			"account": {
+				"label": "// 01",
+				"title": "Account Registration",
+				"body1": "You are responsible for maintaining the confidentiality of your account credentials. You must provide accurate and complete information when creating an account. You may not use another person's account without permission.",
+				"body2": "You must be at least 18 years old to use the platform. By creating an account, you represent that you meet this requirement."
+			},
+			"acceptableUse": {
+				"label": "// 02",
+				"title": "Acceptable Use",
+				"body1": "You agree to use MEIC only for lawful purposes and in accordance with these terms. You may not use the platform to violate any laws, infringe on intellectual property rights, or distribute harmful content.",
+				"body2": "You may not attempt to gain unauthorized access to any part of the platform, interfere with its operation, or scrape data in a manner that degrades service performance."
+			},
+			"advice": {
+				"label": "// 03",
+				"title": "No Investment Advice",
+				"body1": "MEIC provides financial data, analysis tools, and valuation models for informational and educational purposes only. Nothing on the platform constitutes investment advice, a recommendation, or a solicitation to buy or sell securities.",
+				"body2": "All investment decisions are your own responsibility. Past performance does not guarantee future results. You should consult a qualified financial advisor before making investment decisions."
+			},
+			"subscription": {
+				"label": "// 04",
+				"title": "Subscriptions & Billing",
+				"body1": "Certain features require a paid subscription. Subscription fees are billed in advance on a monthly or annual basis, depending on your selected plan. You may cancel your subscription at any time through your settings page.",
+				"body2": "Upon cancellation, you retain access to paid features until the end of the current billing period. No refunds are provided for partial periods."
+			},
+			"termination": {
+				"label": "// 05",
+				"title": "Termination",
+				"body1": "We reserve the right to suspend or terminate your access to the platform if you violate these terms. You may delete your account at any time through your settings page.",
+				"body2": "Upon termination, your access to the platform and your data will be removed within 30 days, except as required to comply with legal obligations."
+			},
+			"liability": {
+				"label": "// 06",
+				"title": "Limitation of Liability",
+				"body": "MEIC is provided \"as is\" without warranties of any kind, either express or implied. We are not liable for any damages arising from your use of the platform, including but not limited to financial losses from investment decisions made using our tools."
+			},
+			"contact": {
+				"label": "// 07",
+				"title": "Contact",
+				"body": "If you have questions about these terms, please contact us at {email}."
+			}
+		},
+		"disclaimer": {
+			"label": "// Disclaimer",
+			"title": "Informational purposes only",
+			"updated": "Last updated: January 2026",
+			"intro": "This disclaimer governs your use of the MEIC platform. The information provided on MEIC is for general informational and educational purposes only. By using the platform, you acknowledge and agree to this disclaimer.",
+			"advice": {
+				"label": "// 01",
+				"title": "Not Financial Advice",
+				"body1": "MEIC does not provide financial advice, investment advice, or recommendations of any kind. The data, analysis, and valuation models presented on the platform are for informational purposes only and should not be construed as a solicitation or offer to buy or sell any securities.",
+				"body2": "You should not rely on any information on MEIC as a substitute for professional financial advice. Always consult a qualified financial advisor before making investment decisions."
+			},
+			"accuracy": {
+				"label": "// 02",
+				"title": "Data Accuracy",
+				"body1": "We strive to provide accurate and up-to-date information, but we make no representations or warranties regarding the completeness, accuracy, or reliability of any data on the platform. Financial data may be delayed, incomplete, or contain errors.",
+				"body2": "Data is sourced from public filings and third-party providers. We recommend verifying any critical information against official sources before making decisions based on it."
+			},
+			"liability": {
+				"label": "// 03",
+				"title": "Limitation of Liability",
+				"body1": "To the fullest extent permitted by law, MEIC and its operators shall not be liable for any direct, indirect, incidental, consequential, or special damages arising out of or in connection with your use of the platform, including any financial losses.",
+				"body2": "This limitation applies regardless of the theory of liability and whether or not we have been advised of the possibility of such damages."
+			},
+			"external": {
+				"label": "// 04",
+				"title": "External Links",
+				"body": "The platform may contain links to third-party websites or resources. We are not responsible for the content, accuracy, or practices of these external sites. Accessing them is at your own risk."
+			},
+			"changes": {
+				"label": "// 05",
+				"title": "Changes to This Disclaimer",
+				"body": "We reserve the right to update this disclaimer at any time. Changes will be posted on this page and will take effect immediately upon publication. Your continued use of the platform after changes constitutes acceptance of the updated disclaimer."
+			},
+			"contact": {
+				"label": "// 06",
+				"title": "Contact",
+				"body": "If you have questions about this disclaimer, please contact us at {email}."
+			}
+		}
+	}
+}

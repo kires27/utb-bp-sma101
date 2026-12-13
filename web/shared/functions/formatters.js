@@ -9,9 +9,14 @@ export function styleMedianSignal(raw, median, valueAboveMedianIsGood) {
 	return good ? "val-pos" : "val-neg"
 }
 
-export function formatPrice(price) {
+export function formatPrice(price, locale = "en-US") {
 	if (price == null) return `<span class="f-na">—</span>`
-	return `$${Number(price).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+	return new Intl.NumberFormat(locale, {
+		style: "currency",
+		currency: "USD",
+		minimumFractionDigits: 2,
+		maximumFractionDigits: 2,
+	}).format(Number(price))
 }
 
 /**

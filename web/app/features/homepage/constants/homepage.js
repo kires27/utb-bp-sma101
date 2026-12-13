@@ -1,27 +1,23 @@
 export const features = [
 	{
 		accentColor: "teal",
-		title: "Financial Analysis",
-		description:
-			"Compare valuation, profitability, and growth metrics across thousands of companies.",
+		titleKey: "home.features.financialAnalysis.title",
+		descriptionKey: "home.features.financialAnalysis.description",
 	},
 	{
 		accentColor: "purple",
-		title: "Intrinsic Value",
-		description:
-			"Estimate fair value with DCF analysis and see how much a stock is truly worth.",
+		titleKey: "home.features.intrinsicValue.title",
+		descriptionKey: "home.features.intrinsicValue.description",
 	},
 	{
 		accentColor: "gold",
-		title: "Company Profile",
-		description:
-			"View real-time stock prices, market cap, and company fundamentals at a glance.",
+		titleKey: "page.stockProfile",
+		descriptionKey: "home.features.companyProfile.description",
 	},
 	{
 		accentColor: "blue",
-		title: "Smart Watchlist",
-		description:
-			"Build and manage watchlists with smart sorting, filtering, and real-time alerts.",
+		titleKey: "home.features.smartWatchlist.title",
+		descriptionKey: "home.features.smartWatchlist.description",
 	}
 ];
 
@@ -58,43 +54,43 @@ export const floatCards = [
 
 export const plans = [
 	{
-		name: "Free",
+		nameKey: "home.pricing.plans.free.name",
 		price: "€0",
-		period: "/month",
-		description: "Perfect for getting started",
+		periodKey: "home.pricing.perMonth",
+		descriptionKey: "home.pricing.plans.free.description",
 		features: [
 		],
 		popular: false,
-		buttonText: "Start Free",
+		buttonTextKey: "home.pricing.plans.free.cta",
 	},
 	{
-		name: "Starter",
+		nameKey: "home.pricing.plans.starter.name",
 		price: "€5",
-		period: "/month",
-		description: "Great for individual investors",
+		periodKey: "home.pricing.perMonth",
+		descriptionKey: "home.pricing.plans.starter.description",
 		features: [
 		],
 		popular: false,
-		buttonText: "Get Started",
+		buttonTextKey: "home.pricing.plans.starter.cta",
 	},
 	{
-		name: "Pro",
+		nameKey: "home.pricing.plans.pro.name",
 		price: "€15",
-		period: "/month",
-		description: "Best for active traders",
+		periodKey: "home.pricing.perMonth",
+		descriptionKey: "home.pricing.plans.pro.description",
 		features: [
 		],
 		popular: true,
-		buttonText: "Go Pro",
+		buttonTextKey: "home.pricing.plans.pro.cta",
 	},
 	{
-		name: "Premium",
+		nameKey: "home.pricing.plans.premium.name",
 		price: "€30",
-		period: "/month",
-		description: "For serious investors",
+		periodKey: "home.pricing.perMonth",
+		descriptionKey: "home.pricing.plans.premium.description",
 		features: [
 		],
 		popular: false,
-		buttonText: "Get Premium",
+		buttonTextKey: "home.pricing.plans.premium.cta",
 	},
 ];

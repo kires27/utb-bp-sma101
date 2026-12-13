@@ -9,7 +9,9 @@ import WatchlistMenu from "~/features/watchlist/components/WatchlistMenu.vue"
 import AddStockModal from "~/features/watchlist/components/AddStockModal.vue"
 import WatchlistCreateModal from "~/features/watchlist/components/WatchlistCreateModal.vue"
 
-useHead({ title: "MEIC — Watchlist" })
+const { t } = useI18n()
+
+useHead(() => ({ title: t("page.watchlist") }))
 
 const watchlist = useWatchlist()
 
@@ -200,11 +202,11 @@ const wl = reactive({
 					@create="openCreateModal"
 				/>
 
-				<Text variant="label" tone="muted" class="wl-sym-count">{{ symbolCount }} stocks</Text>
+				<Text variant="label" tone="muted" class="wl-sym-count">{{ t("watchlist.symbolCount", { count: symbolCount }) }}</Text>
 			</div>
 
 			<div class="toolbar-right">
-				<Input placeholder="Filter stocks..." v-model="filterQuery" has-icon>
+				<Input :placeholder="t('watchlist.filterPlaceholder')" v-model="filterQuery" has-icon>
 					<template #icon>
 						<Icon name="material-symbols:search" width="16" />
 					</template>

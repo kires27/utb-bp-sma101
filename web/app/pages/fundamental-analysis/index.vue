@@ -1,9 +1,13 @@
 <script setup>
 import { ref, watch } from "vue"
 import { useLocalStorage } from "@vueuse/core"
-import { API, URI } from "#shared/constants/routes"
+import { API } from "#shared/constants/routes"
+import { useLocalizedUri } from "~/utils/localizedUri"
 import { SEARCHBAR_HISTORY_KEY, MAX_SEARCHBAR_HISTORY } from '#shared/constants/variables'
 import { cached } from "~/utils/cache"
+
+const uri = useLocalizedUri()
+const { t } = useI18n()
 
 const history = useLocalStorage(SEARCHBAR_HISTORY_KEY, [])
 const historyData = ref([])
@@ -38,31 +42,30 @@ function clearHistory() {
 
 function onSelect(symbol) {
 	pushHistory(symbol)
-	navigateTo(URI.tool.fa_financials(symbol))
+	navigateTo(uri.tool.fa_financials(symbol))
 }
 </script>
 
 <template>
 	<Container hAlign="center">
 		<Section width="md" topMargin="lg" bottomMargin="lg">
-			<Text variant="h3">Research a stock</Text>
+			<Text variant="h3">{{ t("fa.search.title") }}</Text>
 			<Text variant="label">
-				Search by ticker symbol or company name to view
-				financials, intrinsic value, and profile data.
+				{{ t("fa.search.subtitle") }}
 			</Text>
 
 			<Searchbar @select="onSelect" style="margin: 1rem 0 2rem 0;" />
 
 			<div v-if="historyData.length">
 				<div class="recent-header">
-					<Text variant="label">Recent Symbols</Text>
-					<Button size="sm" @click="clearHistory">Clear</Button>
+					<Text variant="label">{{ t("fa.search.recentSymbols") }}</Text>
+					<Button size="sm" @click="clearHistory">{{ t("fa.search.clear") }}</Button>
 				</div>
 
-				<div v-if="historyLoading"><Text variant="label">Loading...</Text></div>
+				<div v-if="historyLoading"><Text variant="label">{{ t("common.loading") }}</Text></div>
 				<!-- <div v-else class="recent-grid"> -->
 				<Grid v-else :cols="3" gap="sm">
-					<NuxtLink v-for="item in historyData" :key="item.symbol" :to="URI.tool.fa_financials(item.symbol)">
+					<NuxtLink v-for="item in historyData" :key="item.symbol" :to="uri.tool.fa_financials(item.symbol)">
 						<CardBasic :title="item.symbol"
 							:description="`${item.name}${item.price != null ? ' · $' + Number(item.price).toFixed(2) : ''}`" />
 					</NuxtLink>

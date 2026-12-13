@@ -11,7 +11,15 @@ export default defineConfig({
 	use: {
 		baseURL: 'http://localhost:3000',
 	},
-	projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+	projects: [
+		{
+			name: 'chromium',
+			use: {
+				...devices['Desktop Chrome'],
+				locale: 'en-US',
+			},
+		},
+	],
 	webServer: {
 		command: 'pnpm dev',
 		url: 'http://localhost:3000',

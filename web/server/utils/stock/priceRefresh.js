@@ -51,7 +51,8 @@ async function fetchViaLib(symbol) {
 				: new Date(quote.regularMarketTime * 1000).toISOString(),
 	};
 	} catch (err) {
-		console.warn(`[priceRefresh] lib quote failed for ${symbol}: ${err.message}`);
+		// lib fail is expected (crumb handshake flaky) — chart fallback covers it
+		console.debug(`[priceRefresh] lib quote failed for ${symbol}: ${err.message}`);
 		return null;
 	}
 }

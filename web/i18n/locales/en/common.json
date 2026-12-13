@@ -1,0 +1,45 @@
+{
+	"common": {
+		"loading": "Loading...",
+		"error": "Something went wrong",
+		"close": "Close",
+		"cancel": "Cancel",
+		"save": "Save"
+	},
+	"nav": {
+		"investing": "investing",
+		"trading": "trading",
+		"watchlists": "watchlists",
+		"symbols": "symbols"
+	},
+	"header": {
+		"menu": "Menu",
+		"language": "Language",
+		"notifications": "Notifications",
+		"settings": "Settings"
+	},
+	"auth": {
+		"signIn": "Sign in",
+		"signUp": "Sign up",
+		"logout": "Logout"
+	},
+	"toast": {
+		"localeSaveFailed": "Could not save language preference",
+		"symbolUnavailable": "Symbol {symbol} is not available"
+	},
+	"page": {
+		"home": "Home",
+		"about": "About Us",
+		"privacy": "Privacy Policy",
+		"terms": "Terms of Service",
+		"disclaimer": "Disclaimer",
+		"watchlist": "Watchlist",
+		"globalIndex": "Global Index",
+		"availableStocks": "Available Stocks",
+		"fa": "Fundamental Analysis",
+		"financials": "Financials",
+		"intrinsicValue": "Intrinsic Value",
+		"stockProfile": "Company Profile",
+		"settings": "Settings"
+	}
+}

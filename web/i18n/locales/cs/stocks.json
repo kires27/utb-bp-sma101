@@ -1,0 +1,13 @@
+{
+	"stocks": {
+		"searchPlaceholder": "Hledat podle symbolu nebo názvu...",
+		"tickers": "Tituly: {count}",
+		"noResults": "Žádné akcie neodpovídají \"{query}\"",
+		"loadMore": "Načíst další",
+		"columns": {
+			"icon": "Ikona",
+			"symbols": "Symboly",
+			"name": "Název"
+		}
+	}
+}

@@ -4,6 +4,6 @@ export default defineNuxtRouteMiddleware(async () => {
 	const { data } = await useSupabaseClient().auth.getUser()
 
 	if (!data.user) {
-		return navigateTo(URI.user.login);
+		return navigateTo(useLocalePath()(URI.user.login));
 	}
 })

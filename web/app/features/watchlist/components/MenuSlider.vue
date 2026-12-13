@@ -1,6 +1,8 @@
 <script setup>
 import { useWatchlist } from "~/features/watchlist/provider";
 
+const { t } = useI18n();
+
 const watchlist = useWatchlist();
 
 const props = defineProps({
@@ -123,7 +125,7 @@ defineExpose({ open, close });
 					<div class="slider-header">
 						<div class="slider-title">
 							<Icon name="material-symbols:playlist-add" />
-							<Text Text variant="h3">Add to Watchlist</Text>
+							<Text Text variant="h3">{{ t("watchlist.slider.title") }}</Text>
 						</div>
 						<Button variant="secondary" class="slider-close" @click="close">
 							<Icon name="material-symbols:close" />
@@ -137,13 +139,13 @@ defineExpose({ open, close });
 
 						<div v-if="isLoading" class="slider-loading">
 							<Icon name="material-symbols:progress-activity" class="animate-spin" />
-							<Text variant="body">Loading watchlists...</Text>
+							<Text variant="body">{{ t("watchlist.slider.loading") }}</Text>
 						</div>
 
 						<div v-else-if="watchlists.length === 0 && !isCreating" class="slider-empty">
 							<Icon name="material-symbols:playlist-add-check" />
-							<Text variant="body">No watchlists yet</Text>
-							<Text variant="label" class="empty-hint">Create your first watchlist below</Text>
+							<Text variant="body">{{ t("watchlist.slider.empty") }}</Text>
+							<Text variant="label" class="empty-hint">{{ t("watchlist.slider.emptyHint") }}</Text>
 						</div>
 
 						<div v-else class="watchlist-list">
@@ -152,7 +154,7 @@ defineExpose({ open, close });
 								<div class="watchlist-info">
 									<Icon name="material-symbols:playlist-add" class="new-icon" />
 									<input ref="newWatchlistInputRef" v-model="newWatchlistName" type="text"
-										class="input input--sm" placeholder="Watchlist name"
+										class="input input--sm" :placeholder="t('watchlist.slider.namePlaceholder')"
 										@keyup.enter="confirmCreate" @keyup.esc="cancelCreating" />
 								</div>
 								<Button variant="primary" size="sm" :disabled="!newWatchlistName.trim()"
@@ -181,11 +183,11 @@ defineExpose({ open, close });
 					<div class="slider-footer">
 						<Button v-if="!isCreating" wide variant="primary" @click="startCreating">
 							<Icon name="material-symbols:add" />
-							Create New Watchlist
+							{{ t("watchlist.slider.create") }}
 						</Button>
 						<Button v-else wide variant="secondary" @click="cancelCreating">
 							<Icon name="material-symbols:close" />
-							Cancel
+							{{ t("common.cancel") }}
 						</Button>
 					</div>
 				</div>

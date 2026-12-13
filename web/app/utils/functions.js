@@ -7,7 +7,7 @@ import { readDocument, get_document_names } from "#root/src/database/functions";
  * @param {string|Date} targetDate - Target date string (formatted as 'MM/DD/YYYY') or Date object.
  * @returns {Object|null} - The object with the closest date or null if the input is invalid.
  */
-export function findClosestDate(searchObject, targetDate) {
+export function findClosestDate(searchObject, targetDate, locale = "en-US") {
     if (!searchObject || Object.keys(searchObject).length === 0) {
         return null;
     }
@@ -37,7 +37,7 @@ export function findClosestDate(searchObject, targetDate) {
             : closest;
     }, dates[0]);
 
-    const closestDateStr = new Intl.DateTimeFormat("en-US", {
+    const closestDateStr = new Intl.DateTimeFormat(locale, {
         month: "short",
         day: "numeric",
         year: "numeric",

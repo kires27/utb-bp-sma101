@@ -1,5 +1,7 @@
 <script setup>
-useHead({ title: "MEIC — Terms of Service" })
+const { t } = useI18n()
+
+useHead(() => ({ title: t("page.terms") }))
 
 definePageMeta({
 	options: {
@@ -11,137 +13,115 @@ definePageMeta({
 <template>
 	<Container>
 		<Section id="intro" width="lg" topMargin="sm" bottomMargin="sm">
-			<SectionHeader label="// Terms of Service">
-				Using MEIC responsibly
+			<SectionHeader :label="t('legal.terms.label')">
+				{{ t("legal.terms.title") }}
 			</SectionHeader>
 
 			<Text variant="body-sm" tone="muted">
-				Last updated: January 2026
+				{{ t("legal.terms.updated") }}
 			</Text>
 
 			<br />
 
 			<Text variant="body">
-				These Terms of Service govern your use of the MEIC platform. By
-				accessing or using MEIC, you agree to these terms. If you do not agree,
-				please do not use the service.
+				{{ t("legal.terms.intro") }}
 			</Text>
 		</Section>
 
 		<Section id="account" width="lg" topMargin="sm" bottomMargin="sm">
-			<SectionHeader label="// 01">
-				Account Registration
+			<SectionHeader :label="t('legal.terms.account.label')">
+				{{ t("legal.terms.account.title") }}
 			</SectionHeader>
 
 			<Text variant="body">
-				You are responsible for maintaining the confidentiality of your account
-				credentials. You must provide accurate and complete information when
-				creating an account. You may not use another person's account without
-				permission.
+				{{ t("legal.terms.account.body1") }}
 			</Text>
 
 			<Text variant="body">
-				You must be at least 18 years old to use the platform. By creating an
-				account, you represent that you meet this requirement.
+				{{ t("legal.terms.account.body2") }}
 			</Text>
 		</Section>
 
 		<Section id="use" width="lg" topMargin="sm" bottomMargin="sm">
-			<SectionHeader label="// 02">
-				Acceptable Use
+			<SectionHeader
+				:label="t('legal.terms.acceptableUse.label')">
+				{{ t("legal.terms.acceptableUse.title") }}
 			</SectionHeader>
 
 			<Text variant="body">
-				You agree to use MEIC only for lawful purposes and in accordance with
-				these terms. You may not use the platform to violate any laws,
-				infringe on intellectual property rights, or distribute harmful
-				content.
+				{{ t("legal.terms.acceptableUse.body1") }}
 			</Text>
 
 			<Text variant="body">
-				You may not attempt to gain unauthorized access to any part of the
-				platform, interfere with its operation, or scrape data in a manner
-				that degrades service performance.
+				{{ t("legal.terms.acceptableUse.body2") }}
 			</Text>
 		</Section>
 
 		<Section id="disclaimer" width="lg" topMargin="sm" bottomMargin="sm">
-			<SectionHeader label="// 03">
-				No Investment Advice
+			<SectionHeader :label="t('legal.terms.advice.label')">
+				{{ t("legal.terms.advice.title") }}
 			</SectionHeader>
 
 			<Text variant="body">
-				MEIC provides financial data, analysis tools, and valuation models for
-				informational and educational purposes only. Nothing on the platform
-				constitutes investment advice, a recommendation, or a solicitation to
-				buy or sell securities.
+				{{ t("legal.terms.advice.body1") }}
 			</Text>
 
 			<Text variant="body">
-				All investment decisions are your own responsibility. Past performance
-				does not guarantee future results. You should consult a qualified
-				financial advisor before making investment decisions.
+				{{ t("legal.terms.advice.body2") }}
 			</Text>
 		</Section>
 
 		<Section id="subscription" width="lg" topMargin="sm" bottomMargin="sm">
-			<SectionHeader label="// 04">
-				Subscriptions & Billing
+			<SectionHeader
+				:label="t('legal.terms.subscription.label')">
+				{{ t("legal.terms.subscription.title") }}
 			</SectionHeader>
 
 			<Text variant="body">
-				Certain features require a paid subscription. Subscription fees are
-				billed in advance on a monthly or annual basis, depending on your
-				selected plan. You may cancel your subscription at any time through
-				your settings page.
+				{{ t("legal.terms.subscription.body1") }}
 			</Text>
 
 			<Text variant="body">
-				Upon cancellation, you retain access to paid features until the end of
-				the current billing period. No refunds are provided for partial
-				periods.
+				{{ t("legal.terms.subscription.body2") }}
 			</Text>
 		</Section>
 
 		<Section id="termination" width="lg" topMargin="sm" bottomMargin="sm">
-			<SectionHeader label="// 05">
-				Termination
+			<SectionHeader
+				:label="t('legal.terms.termination.label')">
+				{{ t("legal.terms.termination.title") }}
 			</SectionHeader>
 
 			<Text variant="body">
-				We reserve the right to suspend or terminate your access to the
-				platform if you violate these terms. You may delete your account at
-				any time through your settings page.
+				{{ t("legal.terms.termination.body1") }}
 			</Text>
 
 			<Text variant="body">
-				Upon termination, your access to the platform and your data will be
-				removed within 30 days, except as required to comply with legal
-				obligations.
+				{{ t("legal.terms.termination.body2") }}
 			</Text>
 		</Section>
 
 		<Section id="liability" width="lg" topMargin="sm" bottomMargin="sm">
-			<SectionHeader label="// 06">
-				Limitation of Liability
+			<SectionHeader :label="t('legal.terms.liability.label')">
+				{{ t("legal.terms.liability.title") }}
 			</SectionHeader>
 
 			<Text variant="body">
-				MEIC is provided "as is" without warranties of any kind, either
-				express or implied. We are not liable for any damages arising from
-				your use of the platform, including but not limited to financial
-				losses from investment decisions made using our tools.
+				{{ t("legal.terms.liability.body") }}
 			</Text>
 		</Section>
 
 		<Section id="contact" width="lg" topMargin="sm" bottomMargin="sm">
-			<SectionHeader label="// 07">
-				Contact
+			<SectionHeader :label="t('legal.terms.contact.label')">
+				{{ t("legal.terms.contact.title") }}
 			</SectionHeader>
 
 			<Text variant="body">
-				If you have questions about these terms, please contact us at
-				<strong>legal@meic.com</strong>.
+				<i18n-t keypath="legal.terms.contact.body" tag="span">
+					<template #email>
+						<strong>legal@meic.com</strong>
+					</template>
+				</i18n-t>
 			</Text>
 		</Section>
 	</Container>

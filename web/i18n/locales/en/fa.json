@@ -1,0 +1,73 @@
+{
+	"fa": {
+		"search": {
+			"title": "Research a stock",
+			"subtitle": "Search by ticker symbol or company name to view financials, intrinsic value, and profile data.",
+			"recentSymbols": "Recent Symbols",
+			"clear": "Clear"
+		},
+		"tabs": {
+			"profile": "Profile"
+		},
+		"shell": {
+			"addToWatchlist": "add to watchlist",
+			"staleData": "stale",
+			"marketOpen": "Market open",
+			"marketClosed": "Market closed",
+			"updated": "Updated"
+		},
+		"financials": {
+			"error": "Error: {message}",
+			"qualityScore": "Financial Quality Score",
+			"score": "Score",
+			"higherThanAverage": "Higher than average",
+			"chartAlt": "Financial analysis chart"
+		},
+		"iv": {
+			"insight": "Analysis Insight",
+			"growthLead": "Cash flow growth for the last {years} years has maintained a CAGR of",
+			"growthTail": "This volatility is accounted for in the risk-adjusted terminal multiple.",
+			"assumptions": "Assumptions",
+			"projectionHorizon": "Projection Horizon (years)",
+			"growthDiscount": "Growth Discount Rate (%)",
+			"cashFlowDiscount": "Cash Flow Discount Rate (%)",
+			"marginOfSafety": "Margin of Safety (%)",
+			"intrinsicValue": "Intrinsic Value",
+			"marketCap": "Market Cap",
+			"perShare": "Intrinsic Value Per Share",
+			"upside": "{value} upside",
+			"projectedFcf": "Projected Free Cash Flow",
+			"errorFetching": "Error fetching data",
+			"chartAlt": "Projected free cash flow chart"
+		},
+		"profile": {
+			"companyInfo": "Company Info",
+			"description": "Description",
+			"leadership": "Leadership",
+			"dividendHistory": "Dividend History",
+			"stockSplits": "Stock Splits",
+			"noDividends": "No dividend history",
+			"noSplits": "No stock splits",
+			"age": "age: {age}",
+			"fullName": "Full Name",
+			"founded": "Founded",
+			"headquarters": "Headquarters",
+			"employees": "Employees",
+			"sector": "Sector",
+			"industry": "Industry",
+			"exchange": "Exchange",
+			"currency": "Currency",
+			"fiscalYearEnd": "Fiscal Year End",
+			"december": "December",
+			"website": "Website",
+			"dividendSummary": "{latest} latest · {payments} payments since {year}",
+			"yearPayments": "{payments} payments · {total}"
+		},
+		"validation": {
+			"plusNotAllowed": "Symbol + not allowed",
+			"mustBeNumber": "Must be a number",
+			"range0to100": "Must be between 0 and 100",
+			"horizonRange": "Must be an integer between 3 and 10"
+		}
+	}
+}

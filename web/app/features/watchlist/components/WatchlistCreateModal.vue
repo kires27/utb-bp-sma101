@@ -1,6 +1,8 @@
 <script setup>
 import { ref, watch } from "vue"
 
+const { t } = useI18n()
+
 const props = defineProps({
 	open: Boolean,
 	mode: { type: String, default: "create" },
@@ -34,9 +36,9 @@ function onSubmit() {
 <template>
 	<Modal :open="open" @close="emit('close')">
 		<div class="create-wl-modal">
-			<Text variant="h3">{{ mode === "create" ? "Create Watchlist" : "Rename Watchlist" }}</Text>
-			<Input v-model="name" placeholder="Watchlist name..." />
-			<Button variant="primary" @click="onSubmit">{{ mode === "create" ? "Create" : "Rename" }}</Button>
+			<Text variant="h3">{{ mode === "create" ? t("watchlist.modal.createTitle") : t("watchlist.modal.renameTitle") }}</Text>
+			<Input v-model="name" :placeholder="t('watchlist.modal.namePlaceholder')" />
+			<Button variant="primary" @click="onSubmit">{{ mode === "create" ? t("watchlist.modal.createButton") : t("watchlist.modal.renameButton") }}</Button>
 		</div>
 	</Modal>
 </template>

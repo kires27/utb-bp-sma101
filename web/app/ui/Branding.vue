@@ -1,6 +1,8 @@
 <script setup>
-import { URI } from "~~/shared/constants/routes"
+import { useLocalizedUri } from "~/utils/localizedUri"
 import logo from "~/assets/brand/logo.png"
+
+const uri = useLocalizedUri()
 
 defineProps({
 	size: {
@@ -19,7 +21,7 @@ const textVariant = { sm: "body", md: "h3", lg: "h2" };
 </script>
 
 <template>
-	<NuxtLink :to="URI.home" :class="['logo', `logo--${size}`]">
+	<NuxtLink :to="uri.home" :class="['logo', `logo--${size}`]">
 		<div v-if="show != 'name'" class="logo-mark" :style="{ '--mask-url': `url(${logo})` }" />
 
 		<Text v-if="show != 'icon'" :variant="textVariant[size]" weight="bold">HALITE</Text>

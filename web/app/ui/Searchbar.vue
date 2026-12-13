@@ -4,6 +4,8 @@ import { onClickOutside } from "@vueuse/core"
 
 const DEBOUNCE_MS = 300
 
+const { t } = useI18n()
+
 const search = ref("")
 const results = ref([])
 const focused = ref(false)
@@ -15,7 +17,7 @@ const wrapRef = ref(null)
 const props = defineProps({
 	placeholder: {
 		type: String,
-		default: "Search stocks...",
+		default: "",
 	},
 })
 
@@ -63,7 +65,7 @@ const showResults = computed(
 
 <template>
 	<div class="searchbar-wrap" ref="wrapRef">
-		<Input v-model="search" type="text" :placeholder="placeholder" has-icon has-button
+		<Input v-model="search" type="text" :placeholder="placeholder || t('home.search.placeholder')" has-icon has-button
 			autocomplete="off"
 			@update:model-value="handleInput"
 			@focus="focused = true">
@@ -71,8 +73,8 @@ const showResults = computed(
 				<Icon name="material-symbols:search" />
 			</template>
 			<template #status>
-				<Text v-if="loading" variant="label">loading...</Text>
-				<Text v-else-if="search.length >= 2 && results.length === 0" variant="label">nothing found.</Text>
+				<Text v-if="loading" variant="label">{{ t("common.loading") }}</Text>
+				<Text v-else-if="search.length >= 2 && results.length === 0" variant="label">{{ t("home.search.nothingFound") }}</Text>
 			</template>
 		</Input>
 		

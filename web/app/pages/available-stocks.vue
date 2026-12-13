@@ -1,6 +1,11 @@
 <script setup>
 import { ref, watch } from 'vue'
-import { API, URI } from '#shared/constants/routes'
+import { API } from '#shared/constants/routes'
+import { useLocalizedUri } from "~/utils/localizedUri"
+
+const uri = useLocalizedUri()
+
+const { t } = useI18n()
 
 const PAGE_SIZE = 20
 const search = ref('')
@@ -72,23 +77,23 @@ function loadMore() {
 	<Container>
 		<Section width="md" topMargin="md" bottomMargin="md">
 			<Text variant="h3">
-				Available Stocks
+				{{ t("page.availableStocks") }}
 			</Text>
 			<br />
-			<Input v-model="search" placeholder="Search by symbol or name..." />
+			<Input v-model="search" :placeholder="t('stocks.searchPlaceholder')" />
 
 			<br>
 			<Grid :cols="1" :bordered="false">
 				<div v-if="results.length > 0">
-					<Text variant="label">Tickers: {{ results.length }}</Text>
+					<Text variant="label">{{ t("stocks.tickers", { count: results.length }) }}</Text>
 					<div class="table-row table-header">
 						<Text variant="body">#</Text>
-						<Text variant="body">Icon</Text>
-						<Text variant="body">Symbols</Text>
-						<Text variant="body">Name</Text>
+						<Text variant="body">{{ t("stocks.columns.icon") }}</Text>
+						<Text variant="body">{{ t("stocks.columns.symbols") }}</Text>
+						<Text variant="body">{{ t("stocks.columns.name") }}</Text>
 					</div>
 
-					<NuxtLink v-for="(stock, index) in results" :key="stock.symbol" :to="URI.tool.fa_financials(stock.symbol)" class="table-row">
+					<NuxtLink v-for="(stock, index) in results" :key="stock.symbol" :to="uri.tool.fa_financials(stock.symbol)" class="table-row">
 						<Text variant="label" class="col-num">{{ index + 1 }}</Text>
 						<span class="col-icon">
 							<TickerSymbol :title="stock.symbol" :size="28" />
@@ -99,17 +104,17 @@ function loadMore() {
 				</div>
 
 				<div v-else-if="!loadingMore && search.trim().length >= 2">
-					<Text variant="body">No stocks matching "{{ search }}"</Text>
+					<Text variant="body">{{ t("stocks.noResults", { query: search }) }}</Text>
 				</div>
 
 				<div v-if="loadingMore && results.length === 0">
-					<Text variant="body">Loading...</Text>
+					<Text variant="body">{{ t("common.loading") }}</Text>
 				</div>
 			</Grid>
 
 			<br />
 			<Button variant="primary" :wide="true" v-if="hasMore" :disabled="loadingMore" @click="loadMore">
-				{{ loadingMore ? 'Loading...' : 'Load more' }}
+				{{ loadingMore ? t('common.loading') : t('stocks.loadMore') }}
 			</Button>
 		</Section>
 

@@ -1,7 +1,11 @@
 <script setup>
 import { useSupabaseUser, useSupabaseClient } from "#imports"
-import { URI } from '#shared/constants/routes'
+import { useLocalizedUri } from "~/utils/localizedUri"
+import LanguageSwitcher from "~/features/locale/components/LanguageSwitcher.vue"
 import { Icon } from '@iconify/vue'
+
+const { t } = useI18n()
+const uri = useLocalizedUri()
 
 const user = useSupabaseUser()
 const client = useSupabaseClient()
@@ -22,7 +26,7 @@ watch(() => route.fullPath, closeMenu)
 
 async function logout() {
 	await client.auth.signOut()
-	await navigateTo(URI.user.login)
+	await navigateTo(uri.user.login)
 }
 </script>
 
@@ -30,27 +34,27 @@ async function logout() {
 	<header class="header">
 		<div class="header-inner">
 			<div class="header-left">
-				<button class="menu-btn" aria-label="Menu" @click="menuOpen = !menuOpen">
+				<button class="menu-btn" :aria-label="t('header.menu')" @click="menuOpen = !menuOpen">
 					<Icon :icon="menuOpen ? 'material-symbols:close' : 'material-symbols:menu'" width="24" />
 				</button>
 
 				<nav class="nav">
-					<NuxtLink :to="URI.tool.fa">
+					<NuxtLink :to="uri.tool.fa">
 						<Text variant="body" link>
-							investing
+							{{ t('nav.investing') }}
 						</Text>
 					</NuxtLink>
 					
 					
-					<NuxtLink :to="URI.tool.watchlist">
+					<NuxtLink :to="uri.tool.watchlist">
 						<Text variant="body" link>
-							watchlists
+							{{ t('nav.watchlists') }}
 						</Text>
 					</NuxtLink>
 
-					<NuxtLink :to="URI.listStocks">
+					<NuxtLink :to="uri.listStocks">
 						<Text variant="body" link>
-							symbols
+							{{ t('nav.symbols') }}
 						</Text>
 					</NuxtLink>
 					
@@ -59,24 +63,26 @@ async function logout() {
 
 
 			<div class="header-right">
+				<LanguageSwitcher v-if="isHydrated" />
+
 				<template v-if="isHydrated && user">
-					<Button>
+					<Button :aria-label="t('header.notifications')">
 						<Icon icon="material-symbols:notifications" width="16" height="16" />
 					</Button>
-					<NuxtLink :to="URI.user.settings">
+					<NuxtLink :to="uri.user.settings">
 					<Button variant="primary" class="profile-icon">
 						<Icon icon="mdi:gear" width="16" height="16" />
 					</Button>
 					</NuxtLink>
-					<Button variant="secondary" @click="logout">Logout</Button>
+					<Button variant="secondary" @click="logout">{{ t('auth.logout') }}</Button>
 				</template>
 
 				<template v-else>
-					<NuxtLink :to="URI.user.login">
-						<Button>Sign in</Button>
+					<NuxtLink :to="uri.user.login">
+						<Button>{{ t('auth.signIn') }}</Button>
 					</NuxtLink>
-					<NuxtLink :to="URI.user.register">
-						<Button>Sign up</Button>
+					<NuxtLink :to="uri.user.register">
+						<Button>{{ t('auth.signUp') }}</Button>
 					</NuxtLink>
 				</template>
 			</div>
@@ -86,14 +92,14 @@ async function logout() {
 
 		<div v-if="menuOpen" class="mobile-dropdown">
 			<nav class="mobile-nav">
-				<NuxtLink :to="URI.tool.fa" @click="closeMenu">
-					<Text variant="body" link>investing</Text>
+				<NuxtLink :to="uri.tool.fa" @click="closeMenu">
+					<Text variant="body" link>{{ t('nav.investing') }}</Text>
 				</NuxtLink>
-				<NuxtLink :to="URI.tool.congress" @click="closeMenu">
-					<Text variant="body" link>trading</Text>
+				<NuxtLink :to="uri.tool.congress" @click="closeMenu">
+					<Text variant="body" link>{{ t('nav.trading') }}</Text>
 				</NuxtLink>
-				<NuxtLink :to="URI.tool.watchlist" @click="closeMenu">
-					<Text variant="body" link>watchlists</Text>
+				<NuxtLink :to="uri.tool.watchlist" @click="closeMenu">
+					<Text variant="body" link>{{ t('nav.watchlists') }}</Text>
 				</NuxtLink>
 			</nav>
 		</div>

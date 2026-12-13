@@ -1,0 +1,203 @@
+{
+	"legal": {
+		"about": {
+			"label": "// O nás",
+			"title": "Vytvořeno investory, {b1}",
+			"titleStrong": "pro investory",
+			"intro": {
+				"p1": "Jsme malý tým zapálených investorů, kterým se zajídala složitost a zmatek ve světě investování. {b1} nám ztěžovaly sebevědomá rozhodnutí.",
+				"p1Strong": "Roztroušená data, drahé nástroje a zahlcující informace",
+				"p2": "MEIC jsme si proto postavili pro sebe. Jednoduchý a výkonný nástroj, který prořízne šum a soustředí se na to, co skutečně záleží: {b1} a {b2}. Žádné zahlcující dashboardy, žádné skryté poplatky.",
+				"p2Strong1": "fundamentální analýzu",
+				"p2Strong2": "chytré watchlisty",
+				"p3": "Po prvních skutečných výsledcích jsme MEIC zpřístupnili veřejnosti, abychom pomohli všem investovat bez zbytečných starostí."
+			},
+			"quote": "„Vytvořili jsme nástroj, o kterém jsme si mysleli, že by měl existovat. Nyní je tu i pro vás.“",
+			"quoteAuthor": "Tým MEIC",
+			"stat1": {
+				"title": "Jednoduchý",
+				"desc": "Čisté rozhraní bez zbytečností. Vše, co potřebujete, a nic navíc."
+			},
+			"stat2": {
+				"title": "Dostupný",
+				"desc": "Od 3 € měsíčně. Profesionální nástroje by neměly stát jmění."
+			},
+			"stat3": {
+				"title": "Efektivní",
+				"desc": "Zaměřte se na to, co je důležité. Fundamentální data, chytrá upozornění, skutečné výsledky."
+			},
+			"mission": {
+				"label": "// Poslání",
+				"title": "Jasnost, struktura a vhled",
+				"body": "Naším posláním je učinit fundamentální analýzu společností jasnou, strukturovanou a srozumitelnou. Platforma je navržena na principech jasnosti, jednoduchosti a podloženého pozitivismu, se zaměřením na pozorovatelná finanční data a transparentní analytické metody. Cílem je pomoci investorům hodnotit společnosti prostřednictvím konzistentních finančních ukazatelů a strukturované analýzy, nikoli subjektivní interpretace.",
+				"quote": "„Zaměřte se na pozorovatelná finanční data, nikoli na subjektivní interpretaci.“"
+			},
+			"framework": {
+				"label": "// Analytický rámec",
+				"title": "Čtyři pilíře hodnocení společnosti",
+				"pillar1": {
+					"title": "Finanční analýza",
+					"desc": "Hodnocení fundamentů společnosti pomocí strukturované sady finančních ukazatelů. Každý ukazatel je srovnáván s mediánem odvětví, aby poskytl jasný pohled na relativní výkonnost."
+				},
+				"pillar2": {
+					"title": "Vnitřní hodnota",
+					"desc": "Model diskontovaných peněžních toků odhadující dlouhodobou hodnotu podniku na základě historického růstu peněžních toků a konzervativních předpokladů."
+				},
+				"pillar3": {
+					"title": "Profil společnosti",
+					"desc": "Stručný kvalitativní přehled poskytující kontext o podnikání společnosti, jejím vedení a konkurenčním prostředí."
+				},
+				"pillar4": {
+					"title": "Watchlist",
+					"desc": "Watchlist poskytuje ucelený přehled tím, že kombinuje finanční data, odhady vnitřní hodnoty a chytré filtry, které investorům pomáhají sledovat společnosti a na první pohled odhalit příležitosti."
+				}
+			},
+			"methodology": {
+				"label": "// Metodika",
+				"title": "Jak společnosti analyzujeme",
+				"body1": "Analytický model stojí na několika základních principech. Finanční ukazatele jsou hodnoceny ve vztahu k odvětvovým průměrům, aby poskytovaly smysluplné srovnání mezi společnostmi působícími v podobném prostředí. Souhrnné finanční skóre vychází z normalizovaných ukazatelů a je váženo podle jejich významu pro dlouhodobou finanční výkonnost. Toto skóre shrnuje celkovou finanční pozici společnosti a zároveň zachovává transparentnost díky jednotlivým podkladovým ukazatelům.",
+				"body2": "Odhady vnitřní hodnoty se počítají pomocí diskontovaných budoucích peněžních toků a konzervativních růstových předpokladů, což modelu umožňuje soustředit se na dlouhodobou výkonnost podniku, nikoli na krátkodobé výkyvy trhu."
+			},
+			"note": {
+				"label": "// Důležité upozornění",
+				"title": "Pouze pro informativní účely",
+				"body": "Tato platforma poskytuje strukturovanou finanční analýzu a valuační modely pro informativní účely. Nepředstavuje investiční poradenství. Investiční rozhodnutí by měla být vždy činěna na základě nezávislého průzkumu a vlastního úsudku."
+			}
+		},
+		"privacy": {
+			"label": "// Zásady ochrany osobních údajů",
+			"title": "Vaše data, vaše kontrola",
+			"updated": "Naposledy aktualizováno: leden 2026",
+			"intro": "Tyto zásady ochrany osobních údajů vysvětlují, jak MEIC shromažďuje, používá a chrání vaše osobní údaje při používání naší platformy. Vaše soukromí bereme vážně a zavazujeme se k transparentnosti našich postupů.",
+			"collection": {
+				"label": "// 01",
+				"title": "Jaké údaje shromažďujeme",
+				"account": {
+					"label": "Údaje o účtu.",
+					"body": "{b1} Při vytvoření účtu shromažďujeme vaši e-mailovou adresu a heslo. Můžete také uvést zobrazované jméno."
+				},
+				"usage": {
+					"label": "Údaje o používání.",
+					"body": "{b1} Shromažďujeme anonymní informace o tom, jak s platformou pracujete, například které stránky navštěvujete, které funkce používáte a jaké akcie vyhledáváte. Pomáhá nám to službu zlepšovat."
+				},
+				"cookies": {
+					"label": "Cookies.",
+					"body": "{b1} Používáme nezbytné cookies k udržení přihlášení a stavu relace. Nepoužíváme žádné sledovací cookies třetích stran."
+				}
+			},
+			"use": {
+				"label": "// 02",
+				"title": "Jak vaše údaje používáme",
+				"body1": "Shromážděné informace používáme k provozu, údržbě a zlepšování platformy. Patří sem poskytování přístupu k funkcím, vyřizování dotazů, zasílání komunikace související se službou a analýza vzorců používání s cílem zlepšit uživatelský zážitek.",
+				"body2": "Vaše osobní údaje neprodáváme třetím stranám. Vaše data nepoužíváme pro reklamní ani marketingové účely mimo samotnou platformu."
+			},
+			"sharing": {
+				"label": "// 03",
+				"title": "Sdílení údajů",
+				"body1": "Vaše údaje můžeme sdílet s poskytovateli služeb, kteří nám pomáhají platformu provozovat (hosting, databáze, doručování e-mailů). Tito poskytovatelé jsou smluvně zavázáni vaše údaje chránit a používat je pouze pro služby, které nám poskytují.",
+				"body2": "Vaše údaje můžeme zpřístupnit, pokud to vyžaduje zákon nebo v reakci na oprávněnou právní žádost. O takové žádosti vás budeme informovat, pokud to zákon nezakazuje."
+			},
+			"security": {
+				"label": "// 04",
+				"title": "Zabezpečení údajů",
+				"body": "Zavádíme bezpečnostní opatření na úrovni oborových standardů k ochraně vašich údajů. Veškerá spojení s platformou jsou šifrována pomocí TLS. Hesla jsou hašována a nikdy nejsou ukládána v otevřené podobě. Přístup k produkčním datům mají pouze oprávněné osoby."
+			},
+			"rights": {
+				"label": "// 05",
+				"title": "Vaše práva",
+				"body1": "V závislosti na vaší jurisdikci máte právo na přístup ke svým osobním údajům, jejich opravu nebo výmaz. Můžete také požádat o kopii údajů, které o vás uchováváme. Pro uplatnění těchto práv nás kontaktujte na e-mailové adrese uvedené níže.",
+				"body2": "Svůj účet můžete kdykoli smazat v nastavení. Po smazání jsou vaše osobní údaje do 30 dnů trvale odstraněny z našich systémů."
+			},
+			"contact": {
+				"label": "// 06",
+				"title": "Kontakt",
+				"body": "Máte-li dotazy k těmto zásadám ochrany osobních údajů nebo ke zpracování vašich údajů, kontaktujte nás na {email}."
+			}
+		},
+		"terms": {
+			"label": "// Podmínky užívání",
+			"title": "Používejte MEIC odpovědně",
+			"updated": "Naposledy aktualizováno: leden 2026",
+			"intro": "Tyto podmínky užívání upravují vaše používání platformy MEIC. Přístupem k MEIC nebo jejím používáním s těmito podmínkami souhlasíte. Pokud s nimi nesouhlasíte, službu prosím nepoužívejte.",
+			"account": {
+				"label": "// 01",
+				"title": "Registrace účtu",
+				"body1": "Za zachování důvěrnosti přihlašovacích údajů k účtu odpovídáte vy. Při vytváření účtu musíte uvést přesné a úplné informace. Bez svolení nesmíte používat účet jiné osoby.",
+				"body2": "K používání platformy musíte být alespoň 18 let. Vytvořením účtu prohlašujete, že tento požadavek splňujete."
+			},
+			"acceptableUse": {
+				"label": "// 02",
+				"title": "Přípustné použití",
+				"body1": "Souhlasíte, že MEIC budete používat pouze k zákonným účelům a v souladu s těmito podmínkami. Nesmíte platformu používat k porušování zákonů, k zásahu do práv duševního vlastnictví ani k šíření škodlivého obsahu.",
+				"body2": "Nesmíte se pokoušet o neoprávněný přístup k jakékoli části platformy, narušovat její provoz ani automatizovaně stahovat data způsobem, který zhoršuje výkon služby."
+			},
+			"advice": {
+				"label": "// 03",
+				"title": "Žádné investiční poradenství",
+				"body1": "MEIC poskytuje finanční data, analytické nástroje a valuační modely výhradně pro informativní a vzdělávací účely. Nic na platformě nepředstavuje investiční poradenství, doporučení ani nabídku ke koupi či prodeji cenných papírů.",
+				"body2": "Veškerá investiční rozhodnutí činíte na vlastní odpovědnost. Minulá výkonnost nezaručuje budoucí výsledky. Před investičním rozhodnutím byste se měli poradit s kvalifikovaným finančním poradcem."
+			},
+			"subscription": {
+				"label": "// 04",
+				"title": "Předplatné a fakturace",
+				"body1": "Některé funkce vyžadují placené předplatné. Poplatky za předplatné jsou účtovány předem, měsíčně nebo ročně podle zvoleného plánu. Předplatné můžete kdykoli zrušit v nastavení.",
+				"body2": "Po zrušení vám zůstává přístup k placeným funkcím do konce aktuálního fakturačního období. Za částečná období se nevrací žádné poplatky."
+			},
+			"termination": {
+				"label": "// 05",
+				"title": "Ukončení",
+				"body1": "Vyhrazujeme si právo pozastavit nebo ukončit váš přístup k platformě, pokud porušíte tyto podmínky. Svůj účet můžete kdykoli smazat v nastavení.",
+				"body2": "Po ukončení bude váš přístup k platformě a vaše data odstraněny do 30 dnů, s výjimkou případů, kdy je nutné je uchovat pro splnění zákonných povinností."
+			},
+			"liability": {
+				"label": "// 06",
+				"title": "Omezení odpovědnosti",
+				"body": "MEIC je poskytován „tak jak je“ bez jakýchkoli záruk, výslovných či předpokládaných. Neodpovídáme za žádné škody vzniklé v souvislosti s vaším používáním platformy, včetně finančních ztrát z investičních rozhodnutí učiněných s pomocí našich nástrojů."
+			},
+			"contact": {
+				"label": "// 07",
+				"title": "Kontakt",
+				"body": "Máte-li dotazy k těmto podmínkám, kontaktujte nás na {email}."
+			}
+		},
+		"disclaimer": {
+			"label": "// Právní upozornění",
+			"title": "Pouze pro informativní účely",
+			"updated": "Naposledy aktualizováno: leden 2026",
+			"intro": "Toto upozornění upravuje vaše používání platformy MEIC. Informace uvedené na MEIC slouží pouze k obecným informativním a vzdělávacím účelům. Používáním platformy potvrzujete, že s tímto upozorněním souhlasíte.",
+			"advice": {
+				"label": "// 01",
+				"title": "Není finančním poradenstvím",
+				"body1": "MEIC neposkytuje finanční poradenství, investiční poradenství ani žádná doporučení. Data, analýzy a valuační modely uvedené na platformě mají pouze informativní charakter a nelze je vykládat jako nabídku ani výzvu ke koupi či prodeji jakýchkoli cenných papírů.",
+				"body2": "Žádné informace na MEIC byste neměli považovat za náhradu odborného finančního poradenství. Před investičním rozhodnutím se vždy poraďte s kvalifikovaným finančním poradcem."
+			},
+			"accuracy": {
+				"label": "// 02",
+				"title": "Přesnost dat",
+				"body1": "Snažíme se poskytovat přesné a aktuální informace, ale neposkytujeme žádná prohlášení ani záruky ohledně úplnosti, přesnosti či spolehlivosti dat na platformě. Finanční data mohou být zpožděná, neúplná nebo obsahovat chyby.",
+				"body2": "Data pocházejí z veřejně dostupných výkazů a od poskytovatelů třetích stran. Doporučujeme ověřit veškeré zásadní informace v oficiálních zdrojích, než na jejich základě učiníte rozhodnutí."
+			},
+			"liability": {
+				"label": "// 03",
+				"title": "Omezení odpovědnosti",
+				"body1": "V maximálním rozsahu povoleném zákonem MEIC a jeho provozovatelé neodpovídají za žádné přímé, nepřímé, náhodné, následné ani zvláštní škody vzniklé v souvislosti s vaším používáním platformy, včetně jakýchkoli finančních ztrát.",
+				"body2": "Toto omezení platí bez ohledu na právní titul odpovědnosti a bez ohledu na to, zda jsme byli na možnost takových škod upozorněni."
+			},
+			"external": {
+				"label": "// 04",
+				"title": "Externí odkazy",
+				"body": "Platforma může obsahovat odkazy na webové stránky nebo zdroje třetích stran. Neodpovídáme za obsah, přesnost ani postupy těchto externích stránek. Navštěvujete je na vlastní riziko."
+			},
+			"changes": {
+				"label": "// 05",
+				"title": "Změny tohoto upozornění",
+				"body": "Vyhrazujeme si právo toto upozornění kdykoli aktualizovat. Změny budou zveřejněny na této stránce a nabývají účinnosti okamžikem zveřejnění. Vaše další používání platformy po těchto změnách znamená souhlas s aktualizovaným upozorněním."
+			},
+			"contact": {
+				"label": "// 06",
+				"title": "Kontakt",
+				"body": "Máte-li dotazy k tomuto upozornění, kontaktujte nás na {email}."
+			}
+		}
+	}
+}

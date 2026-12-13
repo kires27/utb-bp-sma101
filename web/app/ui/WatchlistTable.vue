@@ -2,9 +2,13 @@
 import { computed, ref } from "vue"
 import { WATCHLIST_SHAPE } from "#shared/logic/watchlist-shape"
 import { snakeCaseToNormal, titleCase } from "#shared/functions/formatters"
-import { URI } from "#shared/constants/routes"
+import { useLocalizedUri } from "~/utils/localizedUri"
 import { styleMedianSignal } from "#shared/functions/formatters"
 import WatchlistSkeleton from "~/features/watchlist/components/Skeleton.vue"
+
+const uri = useLocalizedUri()
+
+const { t, te, locale } = useI18n()
 
 const router = useRouter()
 
@@ -21,6 +25,16 @@ function onHoverOut() { hoveredSymbol.value = null }
 
 const columns = Object.keys(WATCHLIST_SHAPE)
 
+function groupLabel(group) {
+	const path = `watchlist.groups.${group}`
+	return te(path) ? t(path) : titleCase(group)
+}
+
+function columnLabel(key) {
+	const path = `watchlist.columns.${key}`
+	return te(path) ? t(path) : snakeCaseToNormal(key)
+}
+
 const groupHeaders = computed(() => {
 	const headers = []
 	for (const key of columns) {
@@ -29,7 +43,7 @@ const groupHeaders = computed(() => {
 		if (last && last.group === group) {
 			last.colspan++
 		} else {
-			headers.push({ group, label: group ? titleCase(group) : "", colspan: 1 })
+			headers.push({ group, label: group ? groupLabel(group) : "", colspan: 1 })
 		}
 	}
 	return headers
@@ -53,7 +67,7 @@ function formatCell(key, item) {
 	if (shape?.isPercentage && typeof v === "number") {
 		text = `${(v * 100).toFixed(1)}%`
 	} else if (typeof v === "number") {
-		text = v.toLocaleString("en-US", { maximumFractionDigits: 2 })
+		text = v.toLocaleString(locale.value, { maximumFractionDigits: 2 })
 	} else {
 		text = `${v}`
 	}
@@ -78,7 +92,7 @@ function formatCell(key, item) {
 					</th>
 					<th v-for="key in columns" :key="key"
 						:class="{ 'col-first': isGroupStart(key), sorted: wl.getSortDir(key) }" @click="wl.onSort(key)">
-						<Text variant="label">{{ snakeCaseToNormal(key) }}</Text>
+						<Text variant="label">{{ columnLabel(key) }}</Text>
 						<span class="sort-indicator" v-if="wl.getSortDir(key)">
 							{{ wl.getSortDir(key) === "asc" ? "↓" : "↑" }}
 						</span>
@@ -101,7 +115,7 @@ function formatCell(key, item) {
 					<td v-for="key in columns" :key="key" class="td-val" :class="{ 'g-start': isGroupStart(key) }"
 						@mouseenter="!readonly && key === 'symbol' && onHoverIn(item.symbol)">
 						<template v-if="key === 'symbol'">
-							<div class="ticker-cell" @click.stop="router.push(URI.tool.fa_financials(item.symbol))">
+							<div class="ticker-cell" @click.stop="router.push(uri.tool.fa_financials(item.symbol))">
 								<Text variant="label">{{ item.symbol }}</Text>
 							</div>
 						</template>
@@ -112,7 +126,7 @@ function formatCell(key, item) {
 			<tbody v-else>
 				<tr>
 					<td :colspan="columns.length + 1" class="empty-row">
-						<Text variant="label" tone="muted">No stocks in the watchlist</Text>
+						<Text variant="label" tone="muted">{{ t("watchlist.empty") }}</Text>
 					</td>
 				</tr>
 			</tbody>
