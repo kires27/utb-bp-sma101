@@ -94,12 +94,12 @@ function loadMore() {
 					</div>
 
 					<NuxtLink v-for="(stock, index) in results" :key="stock.symbol" :to="uri.tool.fa_financials(stock.symbol)" class="table-row">
-						<Text variant="label" class="col-num">{{ index + 1 }}</Text>
+						<Text variant="h3" class="col-num">{{ index + 1 }}</Text>
 						<span class="col-icon">
-							<TickerSymbol :title="stock.symbol" :size="28" />
+							<TickerSymbol :ticker="stock.symbol" :name="stock.name" :logo="stock.logo" :size="64" />
 						</span>
-						<span class="col-symbol">{{ stock.symbol }}</span>
-						<span class="col-name">{{ stock.name }}</span>
+						<Text variant="h3">{{ stock.symbol }}</Text>
+						<Text variant="h3">{{ stock.name }}</Text>
 					</NuxtLink>
 				</div>
 
@@ -125,7 +125,8 @@ function loadMore() {
 <style scoped>
 .table-row {
 	display: grid;
-	grid-template-columns: 48px 44px 120px 1fr;
+	grid-template-columns: 48px 80px 140px 1fr;
+	column-gap: 1.5rem;
 	align-items: center;
 	padding: 0.6rem 1rem;
 }

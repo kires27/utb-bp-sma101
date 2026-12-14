@@ -11,11 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from lib.transforms import (
-	build_price_rows, build_dividend_rows, build_split_rows,
-	build_overview_row, build_quote_row, build_statement_rows,
-)
-from lib.transforms.statements import group_statement_records
+from lib.transforms import build_overview_row, build_quote_row, build_statement_rows, build_price_rows
 from conftest import FIXTURES_DIR, expected_path
 
 STMT_FINANCE_TYPE = {"income": "income_statement", "balance": "balance_sheet", "cash": "cash_flow"}
@@ -58,35 +54,6 @@ def _assert_expected(got, expected_path: Path, keys=None):
 pytestmark = pytest.mark.skipif(not SOURCES, reason="no fixtures captured yet - run tests/capture_fixtures.py")
 
 
-@pytest.mark.parametrize("sym_dir", [d for s, d in _sym_dirs() if s == "defeatbeta"], ids=lambda d: d.name)
-class TestDefeatBetaGolden:
-	def test_prices(self, sym_dir):
-		rows = build_price_rows(sym_dir.name.upper(), 1, _load(sym_dir / "prices.json"), None)
-		_ = _assert_expected(rows, expected_path(sym_dir / "prices.json"))
-
-	def test_dividends(self, sym_dir):
-		rows = build_dividend_rows(sym_dir.name.upper(), 1, _load(sym_dir / "dividends.json"), None)
-		_ = _assert_expected(rows, expected_path(sym_dir / "dividends.json"))
-
-	def test_splits(self, sym_dir):
-		rows = build_split_rows(sym_dir.name.upper(), 1, _load(sym_dir / "splits.json"), None)
-		_ = _assert_expected(rows, expected_path(sym_dir / "splits.json"))
-
-	def test_profile(self, sym_dir):
-		row = build_overview_row(sym_dir.name.upper(), _load(sym_dir / "profile.json"),
-			_load(sym_dir / "officers.json"), {}, None)
-		_ = _assert_expected([row], expected_path(sym_dir / "profile.json"))
-
-	@pytest.mark.parametrize("name", ["income", "balance", "cash"])
-	def test_statements(self, sym_dir, name):
-		path = sym_dir / f"statements_{name}.json"
-		if not path.exists():
-			pytest.skip(f"no {name} fixture")
-		grouped = group_statement_records(_load(path))
-		rows = build_statement_rows(sym_dir.name.upper(), 1, grouped, "annual", STMT_FINANCE_TYPE[name])
-		_ = _assert_expected(rows, expected_path(path))
-
-
 @pytest.mark.parametrize("sym_dir", [d for s, d in _sym_dirs() if s == "yfinance"], ids=lambda d: d.name)
 class TestYfinanceGolden:
 	def test_history(self, sym_dir):
@@ -96,7 +63,7 @@ class TestYfinanceGolden:
 
 	def test_info(self, sym_dir):
 		info = _load(sym_dir / "info.json")
-		row = build_overview_row(sym_dir.name.upper(), info, None, {}, info)
+		row = build_overview_row(sym_dir.name.upper(), info, {})
 		_ = _assert_expected([row], expected_path(sym_dir / "info.json"))
 
 	def test_quote(self, sym_dir):

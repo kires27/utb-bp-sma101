@@ -60,6 +60,7 @@ const stockData = computed(() => {
 	return {
 		ticker: basic.symbol ?? symbol.value,
 		name: basic.name ?? "",
+		logo: basic.logo ?? "",
 		price: quote.stock_price ?? "—",
 		change: Number(quote.regular_market_change_percent ?? 0).toFixed(2) + "%",
 		changeAmount: Number(quote.regular_market_change ?? 0).toFixed(2) + "$",
@@ -204,7 +205,8 @@ function pushHistory(symbol) {
 
 		<Section width="lg">
 			<div class="stock-hero">
-				<TickerSymbol :title="stockData.ticker" :size="44" />
+				<TickerSymbol :ticker="stockData.ticker" :name="stockData.name"
+					:logo="stockData.logo" :size="64" />
 				<div class="stock-name-block">
 					<Text variant="h3" weight="medium">{{ symbol }}</Text>
 					<Text variant="label" tone="muted">
@@ -286,19 +288,6 @@ function pushHistory(symbol) {
 	gap: 1.5rem;
 	padding: 1.5rem 0;
 	border-bottom: 1px solid var(--border);
-}
-
-.stock-logo {
-	width: 44px;
-	height: 44px;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	font-size: 16px;
-	font-weight: 700;
-	color: white;
-	flex-shrink: 0;
-	background: var(--rose);
 }
 
 .stock-name-block {

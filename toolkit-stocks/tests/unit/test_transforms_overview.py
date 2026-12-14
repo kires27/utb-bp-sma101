@@ -3,8 +3,8 @@ import json
 from lib.transforms.overview import build_overview_row
 
 
-def _row(**overrides):
-	profile = {
+def _info(**overrides):
+	info = {
 		"address1": "1 Infinite Loop",
 		"longBusinessSummary": "Phones",
 		"fullTimeEmployees": 160000,
@@ -19,8 +19,12 @@ def _row(**overrides):
 		"longName": "Apple Inc.",
 		"fullExchangeName": "NMS",
 	}
-	profile.update(overrides)
-	return build_overview_row("AAPL", profile, None, {}, None)
+	info.update(overrides)
+	return info
+
+
+def _row(**overrides):
+	return build_overview_row("AAPL", _info(**overrides), {})
 
 
 def test_yf_snake_case_shape():
@@ -38,38 +42,32 @@ def test_sector_industry_standard_mapping():
 	assert row["industry"] == "Consumer Electronics"	# fine-grained field
 
 
-def test_db_meta_wins_over_profile():
-	row = build_overview_row(
-		"AAPL", {}, [], {"name": "Old Name", "exchange": "OLD"}, None
-	)
+def test_db_meta_wins_over_info():
+	row = build_overview_row("AAPL", {}, {"name": "Old Name", "exchange": "OLD"})
 	assert row["name"] == "Old Name"
 	assert row["exchange"] == "OLD"
 
 
-def test_yf_info_fallback_when_profile_and_db_empty():
-	row = build_overview_row(
-		"AAPL", {}, [], {},
-		{"longName": "Apple Inc.", "fullExchangeName": "NMS"},
-	)
+def test_info_name_used_when_db_meta_empty():
+	row = build_overview_row("AAPL", _info(), {})
 	assert row["name"] == "Apple Inc."
 	assert row["exchange"] == "NMS"
 
 
-def test_officers_fallback_chain():
-	# officers arg None -> profile.companyOfficers
+def test_officers_from_info():
 	row = _row()
 	assert json.loads(row["key_executives"]) == [{"name": "Tim"}]
 	# none anywhere -> empty list
-	row2 = build_overview_row("AAPL", {}, None, {}, None)
+	row2 = build_overview_row("AAPL", {}, {})
 	assert json.loads(row2["key_executives"]) == []
 
 
 def test_omitted_name_keys_not_in_row():
-	row = build_overview_row("AAPL", {}, [], {}, None)
+	row = build_overview_row("AAPL", {}, {})
 	assert "name" not in row
 	assert "exchange" not in row
 	assert "currency" not in row
 
 
 def test_error_returns_empty_dict():
-	assert build_overview_row("AAPL", None, None, {}, None) == {}
+	assert build_overview_row("AAPL", None, {}) == {}

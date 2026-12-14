@@ -2,12 +2,13 @@
 
 yfinance: one increment per API call site (with_backoff attempts, quote
 chunks, calendar pages, screener pages). DB: one increment per cursor
-execute/executemany via CountingCursor (lib.supabase.init).
+execute/executemany via CountingCursor (lib.supabase.init). logo: one
+increment per logostream logo download.
 """
 import threading
 
 _lock = threading.Lock()
-_counters = {"yfinance": 0, "db": 0}
+_counters = {"yfinance": 0, "db": 0, "logo": 0}
 
 
 def incr_yf(n: int = 1):
@@ -22,7 +23,13 @@ def incr_db(n: int = 1):
 		_counters["db"] += n
 
 
+def incr_logo(n: int = 1):
+	'''Count n logo provider requests (logostream.dev downloads).'''
+	with _lock:
+		_counters["logo"] += n
+
+
 def snapshot() -> dict:
-	'''Copy of current counters: {"yfinance": int, "db": int}.'''
+	'''Copy of current counters: {"yfinance": int, "db": int, "logo": int}.'''
 	with _lock:
 		return dict(_counters)

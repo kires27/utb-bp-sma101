@@ -25,6 +25,10 @@ jobs:
       - name: Run script
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          LOGOSTREAM_API: ${{ secrets.LOGOSTREAM_API }}
+          LOGODEV_CDN: ${{ secrets.LOGODEV_CDN }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
         run: python src/main.py --phases quote,overview,statements,prices,dividends,splits,fx,fa,fqs --symbols db
 
       - name: Upload run summary

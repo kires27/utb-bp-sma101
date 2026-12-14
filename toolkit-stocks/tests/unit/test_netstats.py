@@ -2,14 +2,14 @@ import threading
 
 import pytest
 
-from lib.functions.netstats import incr_db, incr_yf, snapshot
+from lib.functions.netstats import incr_db, incr_logo, incr_yf, snapshot
 from lib.functions.stats import network_line
 
 
 @pytest.fixture(autouse=True)
 def reset_counters(monkeypatch):
 	# netstats counters are module-level; give each test a clean slate.
-	monkeypatch.setattr("lib.functions.netstats._counters", {"yfinance": 0, "db": 0})
+	monkeypatch.setattr("lib.functions.netstats._counters", {"yfinance": 0, "db": 0, "logo": 0})
 	monkeypatch.setattr("lib.functions.netstats._lock", threading.Lock())
 
 
@@ -43,7 +43,14 @@ def test_incr_yf_thread_safe():
 def test_network_line_format():
 	incr_yf(12)
 	incr_db(34)
-	assert network_line() == "NETWORK yfinance=12 db=34"
+	incr_logo(8)
+	assert network_line() == "NETWORK yfinance=12 db=34 logo=8"
+
+
+def test_incr_logo_accumulates():
+	incr_logo()
+	incr_logo(3)
+	assert snapshot()["logo"] == 4
 
 
 def test_network_line_parses_like_phase_lines():

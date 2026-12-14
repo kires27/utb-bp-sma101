@@ -135,6 +135,36 @@ Known: `test_intrinsic_value.py` xfails on a stale golden value (163.43 vs 54.56
 
 ## web
 
+Nuxt 4 app (main deliverable). Run from `web/`. Package manager **pnpm**.
+
+### Commands
+
+```sh
+cd web
+pnpm install
+pnpm dev          # http://localhost:3000
+pnpm build
+pnpm preview      # preview production build
+pnpm test         # vitest (unit)
+pnpm test:e2e     # playwright
+pnpm db:types     # regenerate Supabase types (reads ../toolkit-stocks/.env)
+```
+
+### Layout
+
+`app/` (pages, features, ui, layouts, middleware, utils, styles) · `server/` (api endpoints, utils) ·
+`shared/` (pure JS for both sides, `#shared` alias) · `i18n/locales/` · `tests/` · `supabase/`.
+Config: `nuxt.config.ts`. Design tokens: `app/styles/app.css`.
+
+### Useful links
+
+- https://nuxt.com/docs/getting-started/introduction
+- https://shadcn-vue.com/
+- https://vue-bits.dev/
+- https://uiverse.io/elements
+- https://icon-sets.iconify.design/material-symbols/page-3.html
+- https://supabase.nuxtjs.org/services/serversupabaseclient
+
 
 # CI
 

@@ -357,7 +357,7 @@ def get_stock_overview_rows(stock_ids: list[int]) -> dict[str, dict]:
 		sql.SQL("""
 			SELECT id, symbol, address, description, employees, industry,
 				key_executives, phone_number, sector, website, name,
-				exchange, city, country, zip, statement_currency
+				exchange, city, country, zip, statement_currency, logo
 			FROM {}
 			WHERE id = ANY(%s)
 		""").format(sql.Identifier(dbt.stock)),

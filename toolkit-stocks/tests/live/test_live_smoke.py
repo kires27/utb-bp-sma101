@@ -57,7 +57,7 @@ def test_yfinance_statements_and_info_invariants():
 	yfs = YFinanceSource(max_workers=1)
 	info = yfs.info(SYMBOL_US)
 	assert info and info.get("longName") or info.get("shortName")
-	row = build_overview_row(SYMBOL_US, info, None, {}, info)
+	row = build_overview_row(SYMBOL_US, info, {})
 	assert row  # mapper ran without exception
 	grouped = yfs.statements_payload(SYMBOL_US, "income_statement")
 	assert grouped

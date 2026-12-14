@@ -27,7 +27,10 @@ def summary_line(stats: dict) -> str:
 	# Per-phase network deltas, stamped by runner._with_net (absent in tests).
 	net = ""
 	if "db_requests" in stats or "yf_requests" in stats:
-		net = f" db={stats.get('db_requests', 0)} yf={stats.get('yf_requests', 0)}"
+		net = (
+			f" db={stats.get('db_requests', 0)} yf={stats.get('yf_requests', 0)}"
+			f" logo={stats.get('logo_requests', 0)}"
+		)
 	no_q = stats.get("skipped_no_q", 0)
 	no_q_str = f" no_q={no_q}" if no_q else ""
 	return (
@@ -40,7 +43,10 @@ def summary_line(stats: dict) -> str:
 def network_line() -> str:
 	'''Parseable NETWORK line from the run-level request counters.'''
 	net = snapshot()
-	return f"NETWORK yfinance={net['yfinance']} db={net['db']}"
+	return (
+		f"NETWORK yfinance={net['yfinance']} db={net['db']} "
+		f"logo={net.get('logo', 0)}"
+	)
 
 
 def report(phases: list[dict], prod: bool = False):
@@ -78,17 +84,21 @@ def _write_step_summary(phases: list[dict]):
 	try:
 		with open(path, "a", encoding="utf-8") as f:
 			f.write("## Pipeline run summary\n\n")
-			f.write("| phase | total | ok | rows written | skipped (fresh) | failed | db req | yf req |\n")
-			f.write("|---|---|---|---|---|---|---|---|\n")
+			f.write("| phase | total | ok | rows written | skipped (fresh) | failed | db req | yf req | logo req |\n")
+			f.write("|---|---|---|---|---|---|---|---|---|\n")
 			for stats in phases:
 				failed = ", ".join(stats["failed_symbols"])
 				f.write(
 					f"| {stats['phase']} | {stats['symbols_total']} | {stats['symbols_ok']} "
 					f"| {stats['rows_written']} | {stats.get('skipped_fresh', 0)} "
-					f"| {failed} | {stats.get('db_requests', 0)} | {stats.get('yf_requests', 0)} |\n"
+					f"| {failed} | {stats.get('db_requests', 0)} | {stats.get('yf_requests', 0)} "
+					f"| {stats.get('logo_requests', 0)} |\n"
 				)
 			f.write("\n")
 			net = snapshot()
-			f.write(f"**Network requests:** yfinance {net['yfinance']} · db {net['db']}\n\n")
+			f.write(
+				f"**Network requests:** yfinance {net['yfinance']} · db {net['db']} "
+				f"· logo {net.get('logo', 0)}\n\n"
+			)
 	except OSError as err:
 		printf(f"Could not write step summary: {err}", lv.WARNING)

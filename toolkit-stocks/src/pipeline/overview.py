@@ -10,6 +10,10 @@ from lib.supabase.sql_functions import (
 import constants.db_tables as dbt
 from constants.pipeline import OVERVIEW_MAX_AGE_DAYS, SYMBOL_COL_WIDTH
 from .context import refresh_ids, force_full
+from .logos import fetch_missing_logos
+
+# Caps the "no logo" symbol list in the per-run summary line.
+LOGO_LIST_CAP = 20
 
 # Never diffed: maintenance_update is the freshness stamp itself (moves only
 # on a real change), and logo is always None on the fetched side (the old
@@ -77,23 +81,35 @@ def run_overview(ctx):
 	infos = yfs.map_symbols(yf_profile, targets, "overview")
 	rows = []
 	for symbol, info in infos.items():
-		row = build_overview_row(symbol, info, None, ctx.symbol_meta.get(symbol, {}) or {}, info)
+		row = build_overview_row(symbol, info, ctx.symbol_meta.get(symbol, {}) or {})
 		if not row.get("name"):
 			printf(f"{symbol:<{SYMBOL_COL_WIDTH}}: no name resolved, skipping overview row", lv.WARNING)
 			count_symbol(stats, False, symbol)
 			continue
 		rows.append(row)
 
+	# Logos ride the same freshness gate as the profile fetch: one download
+	# per symbol into Storage. A stored URL is never refetched (it is
+	# immutable, the object is overwritten in place) unless --force.
+	logo_targets = [
+		row["symbol"] for row in rows
+		if force or not (existing_rows.get(row["symbol"]) or {}).get("logo")
+	]
+	logos = fetch_missing_logos(logo_targets, existing_rows, force=force)
+
 	for row in rows:
 		if not row:
 			continue
 		symbol = row["symbol"]
 		existing = existing_rows.get(symbol)
+		logo_url = logos["urls"].get(symbol)
 		if existing is not None:
 			changed = {
 				k: v for k, v in row.items()
 				if k not in DIFF_SKIP_KEYS and _differs(v, existing.get(k))
 			}
+			if logo_url:
+				changed["logo"] = logo_url
 			if not changed:
 				stats["skipped_unchanged"] = stats.get("skipped_unchanged", 0) + 1
 				# Healthy symbol: count ok so verify's failed = total - ok -
@@ -105,6 +121,10 @@ def run_overview(ctx):
 			# the INSERT half (stock.name is NOT NULL with no default and
 			# Postgres evaluates the INSERT row before conflict resolution).
 			row = {**changed, "maintenance_update": utc_now()}
+		else:
+			# Full row path (insert, or stored-row read failed): build row
+			# carries logo=None, so set the fresh URL here.
+			row["logo"] = logo_url
 		if ctx.stock_ids.get(symbol) is not None:
 			# Known symbol: UPDATE (partial after diff, full when the
 			# stored-row read failed and change detection was skipped).
@@ -121,5 +141,20 @@ def run_overview(ctx):
 		f"(fetched profile identical to stored), {len(stats['failed_symbols'])} failed",
 		lv.INFO,
 	)
+	stats["logo_fetched"] = len(logos["urls"])
+	stats["logo_missing"] = len(logos["missing"])
+	stats["logo_failed"] = len(logos["failed"])
+	printf(
+		f"logo: fetched {stats['logo_fetched']}, missing {stats['logo_missing']}, "
+		f"failed {stats['logo_failed']}",
+		lv.ERROR if logos["failed"] else lv.INFO,
+	)
+	if logos["missing"]:
+		printf(
+			f"logo: no provider logo for "
+			f"{', '.join(logos['missing'][:LOGO_LIST_CAP])}"
+			f"{' ...' if len(logos['missing']) > LOGO_LIST_CAP else ''}",
+			lv.INFO,
+		)
 	refresh_ids(ctx)
 	return stats

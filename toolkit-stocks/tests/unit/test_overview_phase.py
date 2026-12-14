@@ -29,7 +29,7 @@ class FakeYfs:
 		return {
 			"longName": f"{symbol} Inc",
 			"sector": "Technology",
-			"full_time_employees": 123000,
+			"fullTimeEmployees": 123000,
 			"website": "https://example.com",
 		}
 
@@ -56,10 +56,15 @@ def test_differs(new, old, expected):
 	assert _differs(new, old) is expected
 
 
-def _install_fakes(monkeypatch, existing_rows, inserted, updated):
+def _install_fakes(monkeypatch, existing_rows, inserted, updated, logos=None):
 	monkeypatch.setattr(ov, "get_stale_stock_ids", lambda ids, days: set(ids))
 	monkeypatch.setattr(ov, "get_stock_overview_rows", lambda ids: existing_rows)
 	monkeypatch.setattr(ov, "refresh_ids", lambda ctx: None)
+	monkeypatch.setattr(
+		ov, "fetch_missing_logos",
+		lambda symbols, rows, force=False, source=None: logos
+		or {"urls": {}, "missing": [], "failed": []},
+	)
 
 	def fake_insert(row, table, **kwargs):
 		inserted.append(row)
@@ -153,3 +158,96 @@ def test_known_symbol_without_stored_row_updates_full_row(monkeypatch):
 	assert row["name"] == "AAA Inc"
 	assert row["symbol"] == "AAA"
 	assert "skipped_unchanged" not in stats
+
+
+def _existing_with_logo(logo=None):
+	return {
+		"symbol": "AAA", "address": None, "description": None,
+		"employees": 123000, "industry": None, "key_executives": [],
+		"phone_number": None, "sector": "Technology",
+		"website": "https://example.com", "name": "AAA Inc",
+		"exchange": None, "city": None, "country": None, "zip": None,
+		"statement_currency": None, "logo": logo,
+	}
+
+
+def test_logo_is_written_even_when_profile_unchanged(monkeypatch):
+	# Stored logo NULL + identical profile: only the logo cell is written.
+	inserted, updated = [], []
+	logo_url = "https://project.supabase.co/storage/v1/object/public/logos/AAA.png"
+	_install_fakes(
+		monkeypatch, {"AAA": _existing_with_logo()}, inserted, updated,
+		logos={"urls": {"AAA": logo_url}, "missing": [], "failed": []},
+	)
+
+	stats = run_overview(FakeCtx(["AAA"]))
+
+	assert inserted == []
+	assert len(updated) == 1
+	assert updated[0]["logo"] == logo_url
+	assert updated[0]["symbol"] == "AAA"
+	assert "maintenance_update" in updated[0]
+	assert stats["logo_fetched"] == 1
+
+
+def test_stored_logo_is_not_refetched(monkeypatch):
+	inserted, updated = [], []
+	stored = "https://project.supabase.co/storage/v1/object/public/logos/AAA.png"
+	calls = []
+
+	def fake_logos(symbols, rows, force=False, source=None):
+		calls.append(list(symbols))
+		return {"urls": {}, "missing": [], "failed": []}
+
+	_install_fakes(monkeypatch, {"AAA": _existing_with_logo(stored)}, inserted, updated)
+	monkeypatch.setattr(ov, "fetch_missing_logos", fake_logos)
+
+	stats = run_overview(FakeCtx(["AAA"]))
+
+	assert calls == [[]]  # nothing needs a logo
+	assert updated == []
+	assert stats["logo_fetched"] == 0
+
+
+def test_new_symbol_inserts_with_logo_url(monkeypatch):
+	inserted, updated = [], []
+	logo_url = "https://project.supabase.co/storage/v1/object/public/logos/NEW.png"
+	_install_fakes(
+		monkeypatch, {}, inserted, updated,
+		logos={"urls": {"NEW": logo_url}, "missing": [], "failed": []},
+	)
+
+	run_overview(FakeCtx(["NEW"], known=False, force=True))
+
+	assert updated == []
+	assert inserted[0]["logo"] == logo_url
+
+
+def test_missing_logo_keeps_row_untouched(monkeypatch):
+	# 404 from the provider: no logo cell in the write, symbol still ok.
+	inserted, updated = [], []
+	_install_fakes(
+		monkeypatch, {"AAA": _existing_with_logo()}, inserted, updated,
+		logos={"urls": {}, "missing": ["AAA"], "failed": []},
+	)
+
+	stats = run_overview(FakeCtx(["AAA"]))
+
+	assert updated == []
+	assert stats["symbols_ok"] == 1
+	assert stats["logo_missing"] == 1
+	assert stats["logo_failed"] == 0
+	assert stats["failed_symbols"] == []
+
+
+def test_logo_failure_does_not_fail_symbol(monkeypatch):
+	inserted, updated = [], []
+	_install_fakes(
+		monkeypatch, {"AAA": _existing_with_logo()}, inserted, updated,
+		logos={"urls": {}, "missing": [], "failed": ["AAA"]},
+	)
+
+	stats = run_overview(FakeCtx(["AAA"]))
+
+	assert stats["failed_symbols"] == []
+	assert stats["logo_failed"] == 1

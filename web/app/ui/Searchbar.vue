@@ -81,7 +81,7 @@ const showResults = computed(
 		<div v-if="showResults" class="searchbar-dropdown">
 			<button v-for="item in results" :key="item.symbol" class="dropdown-item"
 				@click="select(item.symbol, { clearSearch: true })">
-				<TickerSymbol :title="item.symbol" :size="24" />
+				<TickerSymbol :ticker="item.symbol" :name="item.name" :logo="item.logo" :size="24" />
 				<Text variant="body">{{ item.symbol }}</Text>
 				<Text variant="label">{{ item.name }}</Text>
 				<Text variant="label" tone="muted">{{ item.exchange }}</Text>

@@ -13,6 +13,7 @@ def run_phases(args, symbols: list[str], stock_ids: dict[str, int], force: bool 
 		end = snapshot()
 		stats["db_requests"] = end["db"] - start["db"]
 		stats["yf_requests"] = end["yfinance"] - start["yfinance"]
+		stats["logo_requests"] = end["logo"] - start["logo"]
 		return stats
 
 	phases = []

@@ -84,8 +84,9 @@ def test_summary_line_with_network_deltas():
 	stats["rows_written"] = 10
 	stats["db_requests"] = 42
 	stats["yf_requests"] = 3
+	stats["logo_requests"] = 2
 	line = summary_line(stats)
-	assert line.endswith("db=42 yf=3")
+	assert line.endswith("db=42 yf=3 logo=2")
 	# verify.py parsing must ignore the network tail
 	parsed = parse_phase_lines(line)
 	assert parsed["fqs"]["symbols_ok"] == 10

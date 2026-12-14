@@ -1,12 +1,24 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 const props = defineProps({
-	title: { type: String, required: true },
+	ticker: { type: String, required: true },
+	name: { type: String, default: '' },
 	size: { type: Number, default: 64 },
 	round: { type: Boolean, default: false },
 	gradient: { type: Boolean, default: false },
+	// Public Storage URL (stock.logo). Empty / failed -> letter avatar.
+	logo: { type: String, default: '' },
 })
+
+// Logo failed to load -> letter avatar. Reset when the URL changes.
+const logoFailed = ref(false)
+watch(() => props.logo, () => {
+	logoFailed.value = false
+})
+
+const showLogo = computed(() => !!props.logo && !logoFailed.value)
+const logoAlt = computed(() => props.name || props.ticker)
 
 // Generate deterministic color
 function stringToColor(str) {
@@ -23,10 +35,10 @@ function complementColor(hue) {
 	return `hsl(${complementHue}, 70%, 60%)`
 }
 
-const letter = computed(() => props.title.charAt(0).toUpperCase())
+const letter = computed(() => props.ticker.charAt(0).toUpperCase())
 
 const backgroundStyle = computed(() => {
-	const baseColor = stringToColor(props.title)
+	const baseColor = stringToColor(props.ticker)
 	if (!props.gradient) return { '--bg': baseColor }
 
 	const hueMatch = baseColor.match(/\d+/)
@@ -41,13 +53,15 @@ const backgroundStyle = computed(() => {
 </script>
 
 <template>
-	<div class="auto-icon" :class="{ round }" :style="{
+	<div class="auto-icon" :class="{ round, 'has-logo': showLogo }" :style="{
 		width: `${size}px`,
 		height: `${size}px`,
 		fontSize: `${size / 1.5}px`,
 		...backgroundStyle,
 	}">
-		{{ letter }}
+		<img v-if="showLogo" class="logo-img" :src="logo" :alt="logoAlt"
+			loading="lazy" @error="logoFailed = true" />
+		<template v-else>{{ letter }}</template>
 	</div>
 </template>
 
@@ -59,12 +73,26 @@ const backgroundStyle = computed(() => {
 	color: white;
 	font-weight: bold;
 	user-select: none;
-	/* border-radius: 8px; */
+	/* Small proportional rounding (≈8px at default 64px); `round` prop still overrides to 50%. */
+	border-radius: 10%;
 	background: var(--bg, hsl(210, 70%, 60%));
 	background: linear-gradient(135deg, var(--bg1, var(--bg)), var(--bg2, var(--bg)));
 }
 
 .auto-icon.round {
 	border-radius: 50%;
+}
+
+/* Stored logos are opaque squares with the brand background baked in —
+   they fill the avatar box (same box size as the letter avatar). */
+.auto-icon.has-logo {
+	overflow: hidden;
+}
+
+.logo-img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
 }
 </style>
