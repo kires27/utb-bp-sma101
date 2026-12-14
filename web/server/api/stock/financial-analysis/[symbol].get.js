@@ -54,6 +54,7 @@ export default defineEventHandler(async (event) => {
 
 	return {
 		maintenance_update: row.maintenance_update,
+		fiscal_date: row.fiscal_date,
 		quality_score: row.quality_score,
 		median_comparison: row.median_comparison,
 		groups: FINANCIAL_GROUPS,

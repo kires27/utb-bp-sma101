@@ -164,4 +164,26 @@ export function convertToDate(isoString, locale = "en-US") {
 	return prettyDate;
 }
 
+/**
+ * Format a date-only value ("2026-09-30") as a localized date without
+ * timezone shifting it. Returns "" for missing/invalid input.
+ * @param {string|null} value
+ * @param {string} locale - BCP47 tag
+ * @returns {string}
+ */
+export function formatDateOnly(value, locale = "en-US") {
+	if (!value) return "";
+	const [year, month, day] = String(value).split("-").map(Number);
+	if (!year || !month || !day) return "";
+	const date = new Date(Date.UTC(year, month - 1, day));
+	if (Number.isNaN(date.getTime())) return "";
+
+	return new Intl.DateTimeFormat(locale, {
+		year: "numeric",
+		month: "short",
+		day: "numeric",
+		timeZone: "UTC",
+	}).format(date);
+}
+
 

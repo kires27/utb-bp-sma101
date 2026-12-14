@@ -1,8 +1,7 @@
 <script setup>
 import { cached } from "~/utils/cache"
-import {
-	convertToDate,
-} from "~/utils/formatData.js"
+import { formatDateOnly } from "~/utils/formatData.js"
+import { formatRelativeAge } from "~/utils/marketStatus"
 import { snakeCaseToNormal } from "#shared/functions/formatters"
 import { roundAnyNumber } from "#shared/functions/numeric"
 import { styleMedianSignal } from "#shared/functions/formatters"
@@ -15,7 +14,7 @@ const symbol = computed(() =>
 	(route.params.symbol || "").toString().toUpperCase(),
 )
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const labels = useLabels()
 
 // FA group names arrive as raw server strings ("financial stability"),
@@ -47,14 +46,34 @@ watch(symbol, async () => {
 			`fa-financials-${symbol.value}`,
 			() => $fetch(API.stocks.get_financials(symbol.value)),
 		)
-		
-		console.log("maintenance_update:", analysis.value?.maintenance_update)
 	} catch (e) {
 		error.value = e
 	} finally {
 		pending.value = false
 	}
 }, { immediate: true })
+
+// ---- FA freshness (client-only: SSR renders UTC, client local — mismatch) ----
+const isHydrated = ref(false)
+onMounted(() => { isHydrated.value = true })
+
+// Relative age from the last FA compute ("3 days ago")
+const updatedAge = computed(() => {
+	if (!isHydrated.value) return ""
+	const ts = analysis.value?.maintenance_update
+	if (!ts) return ""
+	const date = new Date(ts)
+	if (Number.isNaN(date.getTime())) return ""
+	return formatRelativeAge(date, locale.value)
+})
+
+// Statement period the analysis is anchored to (absolute date only)
+const fiscalPeriod = computed(() => {
+	const fiscal = analysis.value?.fiscal_date
+	if (!fiscal) return ""
+	const formatted = formatDateOnly(fiscal, locale.value)
+	return formatted || fiscal
+})
 
 function formatMetricValue(key, raw) {
 	if (raw === null || raw === undefined) return "Nan"
@@ -75,12 +94,6 @@ function formatMedianComparison(val) {
 	<div class="content">
 		<!-- Left Panel -->
 		<div class="left-panel">
-			<!-- <div class="panel-header">
-				<Text variant="label" class="update-tag">
-					{{ convertToDate(analysis?.maintenance_update) ?? "" }}
-				</Text>
-			</div> -->
-
 			<div v-if="pending" class="state-msg">
 				<Text variant="body">{{ t("common.loading") }}</Text>
 			</div>
@@ -123,7 +136,8 @@ function formatMedianComparison(val) {
 						<Text variant="body-sm" tone="muted">{{ t("fa.financials.score") }}</Text>
 					</div>
 					<div :class="['score-bubble', (analysis?.median_comparison ?? 0) > 0 ? 'sc--pos' : 'sc--neg']">
-						<Text variant="h2" class="sc-val">{{ formatMedianComparison(analysis?.median_comparison) }}</Text>
+						<Text variant="h2" class="sc-val">{{ formatMedianComparison(analysis?.median_comparison)
+						}}</Text>
 						<Text variant="body-sm" tone="muted">{{ t("fa.financials.higherThanAverage") }}</Text>
 					</div>
 				</div>
@@ -138,6 +152,16 @@ function formatMedianComparison(val) {
 				<img :src="graph" :alt="t('fa.financials.chartAlt')">
 			</div>
 		</div>
+	</div>
+
+	<!-- FA freshness — under the analysis, client-only (SSR TZ mismatch) -->
+	<div v-if="isHydrated && (updatedAge || fiscalPeriod)" class="fa-freshness">
+		<Text v-if="updatedAge" variant="label" tone="muted">
+			{{ t("fa.financials.analysisUpdated", { age: updatedAge }) }}
+		</Text>
+		<Text v-if="fiscalPeriod" variant="label" tone="muted">
+			{{ t("fa.financials.fiscalPeriod", { date: fiscalPeriod }) }}
+		</Text>
 	</div>
 </template>
 
@@ -158,33 +182,27 @@ function formatMedianComparison(val) {
 	flex-direction: column;
 	justify-content: space-between;
 }
-.right-panel > div:last-child {
-  flex: 1;
-  display: flex;
+
+.right-panel>div:last-child {
+	flex: 1;
+	display: flex;
 }
 
 img {
-  width: 100%;
-  height: 100%;
-    object-fit:fill;
+	width: 100%;
+	height: 100%;
+	object-fit: fill;
 
 }
 
-/* ── Panel header — shared pattern ── */
-.panel-header {
+/* ── FA freshness — under the metrics ── */
+.fa-freshness {
 	display: flex;
-	align-items: center;
-	justify-content: flex-start;
-	padding-bottom: 0.6rem;
-	border-bottom: 1px solid var(--border);
-	margin-bottom: 1.25rem;
-}
-
-.update-tag {
-	font-size: 10px;
-	letter-spacing: 0.06em;
-	color: var(--fg-3);
-	font-family: var(--font-main);
+	flex-direction: column;
+	gap: 0.35rem;
+	margin-top: 1.5rem;
+	padding-top: 0.6rem;
+	border-top: 1px solid var(--border);
 }
 
 /* ── State messages ── */

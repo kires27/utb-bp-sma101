@@ -104,17 +104,17 @@ const tag = computed(() => {
 }
 
 .text--body {
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.7;
 }
 
 .text--body-sm {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.6;
 }
 
 .text--label {
-  font-size: 11px;
+  font-size: 11.5px;
   letter-spacing: .15em;
   text-transform: uppercase;
 }

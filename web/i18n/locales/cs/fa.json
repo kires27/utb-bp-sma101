@@ -14,13 +14,15 @@
 			"staleData": "zpožděná data",
 			"marketOpen": "Trh otevřen",
 			"marketClosed": "Trh zavřen",
-			"updated": "Aktualizováno"
+			"priceUpdated": "Cena aktualizována"
 		},
 		"financials": {
 			"error": "Chyba: {message}",
 			"qualityScore": "Skóre finanční kvality",
 			"score": "Skóre",
 			"higherThanAverage": "Vyšší než průměr",
+			"analysisUpdated": "Analýza aktualizována {age}",
+			"fiscalPeriod": "Fiskální období {date}",
 			"chartAlt": "Graf finanční analýzy"
 		},
 		"iv": {

@@ -144,6 +144,7 @@ export function formatEventTime(utcMs, locale = undefined) {
 	return new Intl.DateTimeFormat(locale, {
 		hour: "2-digit",
 		minute: "2-digit",
+		hourCycle: "h23",
 	}).format(new Date(utcMs));
 }
 
@@ -177,6 +178,7 @@ export function formatUpdatedAt(updatedAt, locale = undefined, label = "Updated"
 	const time = new Intl.DateTimeFormat(locale, {
 		hour: "2-digit",
 		minute: "2-digit",
+		hourCycle: "h23",
 	}).format(updatedAt);
 	const ymd = new Intl.DateTimeFormat(locale, {
 		year: "numeric",
@@ -191,4 +193,33 @@ export function formatUpdatedAt(updatedAt, locale = undefined, label = "Updated"
 		day: "numeric",
 	}).format(updatedAt);
 	return `${label} ${day}, ${time}`;
+}
+
+/**
+ * Localized relative age, e.g. "3 hours ago", "yesterday", "now".
+ * @param {Date|null} date
+ * @param {string} locale - BCP47 tag
+ * @param {number} nowMs - current instant in ms (defaults to Date.now())
+ * @returns {string} "" when unknown
+ */
+export function formatRelativeAge(date, locale = undefined, nowMs = Date.now()) {
+	if (!date || Number.isNaN(date.getTime())) return "";
+	const diffMs = date.getTime() - nowMs;
+	const absMs = Math.abs(diffMs);
+
+	// minute is the floor — seconds carry no meaning for data freshness
+	let unit = "minute";
+	let unitMs = 60_000;
+	if (absMs >= 86_400_000) {
+		unit = "day";
+		unitMs = 86_400_000;
+	} else if (absMs >= 3_600_000) {
+		unit = "hour";
+		unitMs = 3_600_000;
+	}
+
+	const value = Math.trunc(diffMs / unitMs);
+	// numeric "always": "1 day ago", never "yesterday"/"now" snap words.
+	// -0: ICU formats bare 0 as future ("in 0 minutes") — force past form.
+	return new Intl.RelativeTimeFormat(locale, { numeric: "always" }).format(value === 0 ? -0 : value, unit);
 }

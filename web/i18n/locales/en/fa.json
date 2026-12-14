@@ -14,13 +14,15 @@
 			"staleData": "stale",
 			"marketOpen": "Market open",
 			"marketClosed": "Market closed",
-			"updated": "Updated"
+			"priceUpdated": "Price updated"
 		},
 		"financials": {
 			"error": "Error: {message}",
 			"qualityScore": "Financial Quality Score",
 			"score": "Score",
 			"higherThanAverage": "Higher than average",
+			"analysisUpdated": "Analysis updated {age}",
+			"fiscalPeriod": "Fiscal period {date}",
 			"chartAlt": "Financial analysis chart"
 		},
 		"iv": {

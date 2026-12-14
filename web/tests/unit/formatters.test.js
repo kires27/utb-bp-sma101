@@ -4,6 +4,7 @@ import {
 	snakeCaseToNormal,
 	styleMedianSignal,
 } from '#shared/functions/formatters';
+import { formatDateOnly } from '~/utils/formatData';
 
 describe('styleMedianSignal', () => {
 	it('marks values within 5% of the median as close', () => {
@@ -39,5 +40,21 @@ describe('snakeCaseToNormal', () => {
 	it('keeps the ratio abbreviations and title-cases the rest', () => {
 		expect(snakeCaseToNormal('pb_ratio')).toBe('PB Ratio');
 		expect(snakeCaseToNormal('gross_margin')).toBe('Gross Margin');
+	});
+});
+
+describe('formatDateOnly', () => {
+	it('formats a date-only string without timezone shifting', () => {
+		expect(formatDateOnly('2026-09-30', 'en-US')).toBe('Sep 30, 2026');
+	});
+
+	it('localizes to cs', () => {
+		expect(formatDateOnly('2026-09-30', 'cs-CZ')).toBe('30. 9. 2026');
+	});
+
+	it('returns "" for missing or malformed input', () => {
+		expect(formatDateOnly(null, 'en-US')).toBe('');
+		expect(formatDateOnly('', 'en-US')).toBe('');
+		expect(formatDateOnly('garbage', 'en-US')).toBe('');
 	});
 });

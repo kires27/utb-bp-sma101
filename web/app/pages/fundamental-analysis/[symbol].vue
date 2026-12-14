@@ -89,7 +89,7 @@ function tickAge() {
 		ageLabel.value = ""
 		return
 	}
-	ageLabel.value = formatUpdatedAt(updatedAt.value, locale.value, t("fa.shell.updated"))
+	ageLabel.value = formatUpdatedAt(updatedAt.value, locale.value, t("fa.shell.priceUpdated"))
 }
 
 const marketStatus = computed(() => {
