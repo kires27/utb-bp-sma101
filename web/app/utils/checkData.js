@@ -1,15 +1,15 @@
 
 /**
- * Recursively check if object is empty.
- * array.shift() returns first object and removes it from array by mutation. 
- * @param {object[]} data
+ * Check that every object has at least one key.
+ * @param {...object} data
  * @returns {boolean}
  */
 export function validateObjects(...data) {
-	if (data.length === 0) return true;
-	const obj = data.shift();
-	if (obj === undefined || Object.keys(obj).length === 0) return false;
-	return validateObjects(...data);
+	return data.every((obj) => (
+		obj !== undefined &&
+		obj !== null &&
+		Object.keys(obj).length > 0
+	));
 }
 
 /**

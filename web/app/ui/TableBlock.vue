@@ -1,9 +1,9 @@
 <script setup>
 import { computed } from "vue";
 import { checkConstraints } from "~/utils/checkData";
-import { roundAnyNumber } from "~/utils/numberData";
+import { roundAnyNumber } from "#shared/functions/numeric";
 
-defineProps({
+const props = defineProps({
 	title: String,
 	data: Object,
 	criteria: {
@@ -36,13 +36,14 @@ function valueScaling(value, constraints) {
 		<h1 v-if="title" class="MSFont20">{{ title }}</h1>
 
 		<template v-if="data">
-			<div v-for="(value, key, i) in data" :key="i" v-if="criteriaKeys.includes(key) && value !== null"
-				class="entry">
-				<span class="MSFont16w">{{ key }}</span>
-				<span class="MSFont16w" :class="valueScaling(value, criteria[key])">
-					{{ roundAnyNumber(value, 2) }}
-				</span>
-			</div>
+			<template v-for="(value, key, i) in data" :key="i">
+				<div v-if="criteriaKeys.includes(key) && value !== null" class="entry">
+					<span class="MSFont16w">{{ key }}</span>
+					<span class="MSFont16w" :class="valueScaling(value, criteria[key])">
+						{{ roundAnyNumber(value, 2) }}
+					</span>
+				</div>
+			</template>
 		</template>
 	</div>
 </template>

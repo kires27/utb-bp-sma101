@@ -132,19 +132,15 @@ export function flattenDictionary(dict, findKey) {
 
 /**
  * Decode number string value to int or float
- * @param {string} value 
+ * @param {string} value
  * @returns {number | null}
  */
 export function decodeData(value) {
-	try {
-		return parseInt(value)
-	} catch (e) { }
-
-	try {
-		return parseFloat(value)
-	} catch (e) { }
-
-	return null;
+	if (value === null || value === undefined) return null;
+	const trimmed = String(value).trim();
+	if (trimmed === "") return null;
+	const num = Number(trimmed);
+	return Number.isFinite(num) ? num : null;
 }
 
 /**
